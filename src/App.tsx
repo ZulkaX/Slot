@@ -202,7 +202,7 @@ function App() {
           </div>
           <button className="spin-button side-spin" onClick={runSpin} disabled={spinning || balance < bet}>
             <span className="spin-inner">
-              <span className="spin-caption">{spinning ? "ÕNN PÖÖRLEB" : "VAJUTA"}</span>
+              <span className="spin-caption">{spinning ? "SPINNING" : "SPIN"}</span>
               <strong>{spinning ? "..." : "SPIN"}</strong>
             </span>
           </button>

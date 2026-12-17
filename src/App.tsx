@@ -317,7 +317,11 @@ function App() {
               <div className="board-layout bonus-board-layout">
                 <div className="bonus-board" aria-label="6 by 6 multiplier board">
                   {bonusBoard.map((value, index) => (
-                    <div className={`bonus-tile ${value !== null ? "is-filled" : ""}`} key={index}>
+                    <div
+                      className={`bonus-tile ${value !== null ? "is-filled" : ""}`}
+                      key={index}
+                      style={{ "--bonus-delay": `${(index % 6) * 55}ms` } as CSSProperties}
+                    >
                       {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
                     </div>
                   ))}

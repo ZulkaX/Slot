@@ -1741,3 +1741,64 @@ button { font: inherit; }
   .bonus-side-controls .bonus-reveal-button { height: 42px; min-height: 42px; flex-basis: 42px; padding: 4px; }
   .bonus-side-controls .bonus-reveal-button .spin-inner strong { font-size: 11px; }
 }
+
+
+/* Final bonus polish: true visual centering, glassier panels and a reel-like
+   drop/reveal animation for each newly collected multiplier. */
+.bonus-game-card {
+  background: linear-gradient(145deg, rgba(15, 11, 31, .48), rgba(7, 9, 24, .52)) !important;
+  backdrop-filter: blur(3px);
+}
+.bonus-board {
+  background: linear-gradient(145deg, rgba(17, 15, 34, .48), rgba(8, 10, 26, .56)) !important;
+}
+.bonus-side-controls {
+  background: linear-gradient(145deg, rgba(20, 17, 39, .48), rgba(8, 12, 30, .46)) !important;
+}
+.bonus-tile {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(145deg, rgba(49, 31, 73, .48), rgba(12, 10, 27, .58)) !important;
+}
+.bonus-tile img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: 90%;
+  height: 90%;
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+  object-position: 50% 50%;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+}
+.bonus-tile.is-filled {
+  animation: bonusCellLand 620ms cubic-bezier(.18,.72,.2,1) both;
+  animation-delay: var(--bonus-delay, 0ms);
+  border-color: rgba(255, 215, 137, .58);
+  box-shadow: 0 0 16px rgba(187, 113, 255, .28), inset 0 0 12px rgba(255,255,255,.07);
+}
+.bonus-tile.is-filled img {
+  animation: bonusMultiplierDrop 820ms cubic-bezier(.18,.72,.2,1) both;
+  animation-delay: var(--bonus-delay, 0ms);
+}
+@keyframes bonusCellLand {
+  0% { opacity: .35; transform: scale(.88); box-shadow: 0 0 0 rgba(255,205,120,0); }
+  65% { opacity: 1; transform: scale(1.025); box-shadow: 0 0 22px rgba(255,205,120,.35); }
+  100% { transform: scale(1); }
+}
+@keyframes bonusMultiplierDrop {
+  0% { opacity: 0; transform: translate(-50%, -95%) scale(.58) rotate(-8deg); filter: blur(5px) brightness(1.8); }
+  58% { opacity: 1; transform: translate(-50%, -43%) scale(1.08) rotate(2deg); filter: blur(0) brightness(1.35); }
+  78% { transform: translate(-50%, -54%) scale(.97) rotate(-1deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); filter: blur(0) brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonus-tile.is-filled,
+  .bonus-tile.is-filled img {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}

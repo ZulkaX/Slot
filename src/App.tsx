@@ -120,7 +120,7 @@ function App() {
       } else {
         setBonusBusy(false);
       }
-    }, 1900);
+    }, 2600);
   };
 
   const runSpin = async () => {
@@ -333,7 +333,7 @@ function App() {
                     <div
                       className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""}`}
                       key={index}
-                      style={{ "--bonus-delay": `${(index % 6) * 55}ms` } as CSSProperties}
+                      style={{ "--bonus-delay": `${(Math.floor(index / 6) * 55) + ((index % 6) * 35)}ms` } as CSSProperties}
                     >
                       {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
                       {value === null && bonusRollingCells[index] !== undefined && (

@@ -1808,7 +1808,7 @@ button { font: inherit; }
 .bonus-tile.is-rolling {
   overflow: hidden;
   border-color: rgba(224, 185, 255, .48);
-  animation: bonusRollCell 1900ms ease-out both;
+  animation: bonusRollCell 2100ms ease-out both;
   animation-delay: var(--bonus-delay, 0ms);
 }
 .bonus-tile .bonus-roll-art {

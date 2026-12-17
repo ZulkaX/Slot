@@ -23,7 +23,7 @@ function App() {
   const [result, setResult] = useState<SpinResult | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [cascadeCount, setCascadeCount] = useState(0);
-  const [tumblePhase, setTumblePhase] = useState<"idle" | "win" | "clear" | "drop">("idle");
+  const [tumblePhase, setTumblePhase] = useState<"idle" | "spin-drop" | "win" | "clear" | "drop">("idle");
   const [winningCellIds, setWinningCellIds] = useState<Set<number>>(new Set());
   const [dropOffsets, setDropOffsets] = useState<Record<number, number>>({});
   const [muted, setMuted] = useState(true);
@@ -43,8 +43,12 @@ function App() {
     setTumblePhase("idle");
     setResult(null);
 
-    await wait(GAME_SETTINGS.spinAnimationMs);
     const next = spinGame(bet);
+    const openingGrid = next.cascades[0]?.grid ?? next.grid;
+    setGrid(openingGrid);
+    setTumblePhase("spin-drop");
+    await wait(1300);
+
     for (let index = 0; index < next.cascades.length; index += 1) {
       const cascade = next.cascades[index];
       const nextGrid = next.cascades[index + 1]?.grid ?? next.grid;
@@ -133,7 +137,7 @@ function App() {
           </div>
         </div>
 
-        <div className={`reels-wrap ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
+        <div className={`reels-wrap ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "spin-drop" ? "is-spin-dropping" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
           <div className="reels-grid">
             {grid.map((column, colIndex) => (
               <div className="reel-column" key={colIndex}>

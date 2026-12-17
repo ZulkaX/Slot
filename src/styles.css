@@ -2594,3 +2594,27 @@ button { font: inherit; }
     letter-spacing:.1em;
   }
 }
+
+/* Let the centered unlock message span across all six locked tiles. */
+.bonus-board { overflow: visible !important; }
+.bonus-tile.is-locked { overflow: visible !important; }
+.bonus-lock-content { overflow: visible !important; }
+.bonus-tile.is-locked:has(.bonus-lock-progress) {
+  z-index: 20;
+}
+.bonus-lock-progress {
+  left: 0 !important;
+  width: calc(600% + 5 * clamp(3px,.7vw,8px)) !important;
+  max-width: none !important;
+  box-sizing: border-box;
+  min-height: 34px;
+  background: rgba(15,9,29,.9);
+  border: 1px solid rgba(204,166,255,.42);
+  box-shadow: 0 0 18px rgba(170,110,255,.16), inset 0 1px rgba(255,255,255,.06);
+}
+@media(max-width:760px) {
+  .bonus-lock-progress {
+    min-height: 27px;
+    width: calc(600% + 5 * clamp(3px,.7vw,8px)) !important;
+  }
+}

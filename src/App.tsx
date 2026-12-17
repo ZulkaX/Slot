@@ -125,6 +125,17 @@ function App() {
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
             </button>
           </div>
+                  <div className="result-strip header-result" aria-live="polite">
+          {spinning ? (
+            <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `KUKKUMINE ${cascadeCount} · ÕNN PÖÖRLEB...` : "ÕNN PÖÖRLEB..."}</>
+          ) : lastWin > 0 ? (
+            <><Sparkles size={16} /> VÕIT <strong>{money(lastWin)}</strong></>
+          ) : result ? (
+            <>SEEKORD MITTE — PROOVI UUESTI</>
+          ) : (
+            <>VALMIS MÄNGIMA?</>
+          )}
+        </div>
         </div>
 
         <div className={`reels-wrap ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "spin-drop" ? "is-spin-dropping" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
@@ -153,18 +164,6 @@ function App() {
             ))}
           </div>
           <div className="reel-glow" />
-        </div>
-
-        <div className="result-strip" aria-live="polite">
-          {spinning ? (
-            <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `KUKKUMINE ${cascadeCount} · ÕNN PÖÖRLEB...` : "ÕNN PÖÖRLEB..."}</>
-          ) : lastWin > 0 ? (
-            <><Sparkles size={16} /> VÕIT <strong>{money(lastWin)}</strong></>
-          ) : result ? (
-            <>SEEKORD MITTE — PROOVI UUESTI</>
-          ) : (
-            <>VALMIS MÄNGIMA?</>
-          )}
         </div>
 
         <div className="control-panel">

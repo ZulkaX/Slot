@@ -2091,3 +2091,20 @@ button { font: inherit; }
 @media (max-width: 760px) {
   .bonus-shell { margin-top: 0; }
 }
+
+/* Correct vertical anchor: match the main game's heading/card top edge.
+   Do not offset a centered shell with a negative margin (it clips the heading). */
+@media (min-width: 761px) {
+  .bonus-overlay {
+    place-items: start center !important;
+    padding: 0 18px 18px !important;
+    overflow-y: auto;
+  }
+  .bonus-shell {
+    margin: 0 auto !important;
+    transform: none;
+  }
+  .bonus-heading {
+    margin: 8px auto 10px !important;
+  }
+}

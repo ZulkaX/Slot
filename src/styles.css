@@ -2902,3 +2902,8 @@ button { font: inherit; }
 .turbo-mode .bonus-result-backdrop.is-max-win::before { animation-duration: 2.5s !important; }
 .turbo-mode .bonus-result-backdrop.is-max-win h2,
 .turbo-mode .bonus-result-backdrop.is-max-win .bonus-final-amount { animation-duration: .7s !important; }
+
+/* Keep all four toolbar controls within the narrow side panel. */
+.side-topbar { gap: 3px; }
+.side-topbar .mode-button { padding-inline: 4px; font-size: 7px; gap: 2px; }
+.side-topbar .mode-button svg { width: 11px; height: 11px; }

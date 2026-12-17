@@ -2165,3 +2165,40 @@ button { font: inherit; }
  .bonus-purchase-modal { padding:26px 20px 22px; }
  .bonus-purchase-actions { flex-direction:column; }
 }
+
+/* Keep the main game console and reel grid at a stable size.
+   The win history scrolls inside its own reserved area instead of stretching the card. */
+.game-card > .board-layout {
+  align-items: stretch;
+}
+.game-card > .board-layout > .reels-wrap {
+  align-self: stretch;
+  min-height: 0;
+}
+.game-card > .board-layout > .side-controls {
+  align-self: stretch;
+  min-height: 0;
+}
+.game-card .win-history {
+  flex: 0 0 clamp(150px, 22vh, 230px);
+  height: clamp(150px, 22vh, 230px);
+  min-height: 0;
+  max-height: clamp(150px, 22vh, 230px);
+  overflow: hidden;
+}
+.game-card .history-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.game-card .history-total {
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .game-card .win-history {
+    flex-basis: clamp(150px, 20vh, 220px);
+    height: clamp(150px, 20vh, 220px);
+    max-height: clamp(150px, 20vh, 220px);
+  }
+}

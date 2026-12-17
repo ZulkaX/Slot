@@ -2297,3 +2297,65 @@ button { font: inherit; }
   .bonus-buy-button span { font-size: 8px; }
   .bonus-buy-button small { font-size: 10px; }
 }
+
+/* Cinematic scene change between the base game and Crystal Multiplier Bonus. */
+.bonus-overlay {
+  animation: bonusSceneEnter 1450ms cubic-bezier(.16,.76,.22,1) both;
+  transform-origin: 50% 50%;
+  will-change: opacity, backdrop-filter;
+}
+.bonus-shell {
+  animation: bonusConsoleEnter 1550ms cubic-bezier(.16,.78,.2,1) both;
+  transform-origin: 50% 48%;
+  will-change: opacity, transform, filter;
+}
+.bonus-heading { animation: bonusHeadingEnter 1250ms cubic-bezier(.16,.78,.2,1) both; }
+.bonus-game-card { animation: bonusConsoleCardEnter 1450ms cubic-bezier(.16,.78,.2,1) both; }
+.bonus-overlay.is-exiting {
+  pointer-events: none;
+  animation: bonusSceneExit 1250ms cubic-bezier(.72,0,.84,.18) both;
+}
+.bonus-overlay.is-exiting .bonus-shell {
+  animation: bonusConsoleExit 1250ms cubic-bezier(.72,0,.84,.18) both;
+}
+.bonus-overlay.is-exiting .bonus-heading,
+.bonus-overlay.is-exiting .bonus-game-card {
+  animation: bonusContentExit 950ms cubic-bezier(.72,0,.84,.18) both;
+}
+@keyframes bonusSceneEnter {
+  0% { opacity: 0; backdrop-filter: blur(0); }
+  35% { opacity: .72; }
+  100% { opacity: 1; backdrop-filter: blur(7px); }
+}
+@keyframes bonusConsoleEnter {
+  0% { opacity: 0; transform: translateY(34px) scale(.91); filter: blur(12px) brightness(.7); }
+  58% { opacity: 1; filter: blur(1px) brightness(1.12); }
+  78% { transform: translateY(-4px) scale(1.008); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) brightness(1); }
+}
+@keyframes bonusHeadingEnter {
+  0% { opacity: 0; transform: translateY(22px); letter-spacing: .16em; filter: blur(7px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes bonusConsoleCardEnter {
+  0% { opacity: 0; box-shadow: 0 0 0 rgba(185,112,255,0); }
+  55% { opacity: 1; box-shadow: 0 0 54px rgba(185,112,255,.25); }
+  100% { opacity: 1; box-shadow: 0 0 24px rgba(185,112,255,.09); }
+}
+@keyframes bonusSceneExit {
+  0% { opacity: 1; backdrop-filter: blur(7px); }
+  100% { opacity: 0; backdrop-filter: blur(0); }
+}
+@keyframes bonusConsoleExit {
+  0% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) brightness(1); }
+  100% { opacity: 0; transform: translateY(26px) scale(.94); filter: blur(10px) brightness(.65); }
+}
+@keyframes bonusContentExit {
+  to { opacity: 0; transform: translateY(14px); filter: blur(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonus-overlay, .bonus-shell, .bonus-heading, .bonus-game-card,
+  .bonus-overlay.is-exiting, .bonus-overlay.is-exiting .bonus-shell {
+    animation-duration: 1ms !important;
+  }
+}

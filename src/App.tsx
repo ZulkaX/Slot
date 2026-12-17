@@ -31,6 +31,7 @@ function App() {
   const [muted, setMuted] = useState(true);
   const [showPaytable, setShowPaytable] = useState(false);
   const [bonusActive, setBonusActive] = useState(false);
+  const [bonusExiting, setBonusExiting] = useState(false);
   const [bonusIntro, setBonusIntro] = useState(false);
   const [bonusPurchaseConfirm, setBonusPurchaseConfirm] = useState(false);
   const [bonusFinalWin, setBonusFinalWin] = useState(0);
@@ -60,6 +61,7 @@ function App() {
     setBonusEnding(false);
     setBonusBusy(false);
     setBonusIntro(true);
+    setBonusExiting(false);
     setBonusActive(true);
   };
 
@@ -392,7 +394,7 @@ function App() {
         </div>
       )}
       {bonusActive && (
-        <section className="bonus-overlay" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.28), rgba(9,8,18,.62)), url("/assets/${BONUS_BACKGROUND_ASSET}")` }}>
+        <section className={`bonus-overlay ${bonusExiting ? "is-exiting" : ""}`} style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.28), rgba(9,8,18,.62)), url("/assets/${BONUS_BACKGROUND_ASSET}")` }}>
           <div className="bonus-shell">
             <section className="game-heading bonus-heading" aria-label="Bonus title">
               <div className="game-heading-kicker"><Sparkles size={14} /> CRYSTAL KINGDOM</div>
@@ -479,7 +481,15 @@ function App() {
                   <p>YOUR TOTAL WIN</p>
                   <strong className="bonus-final-amount">{money(bonusFinalWin)}</strong>
                   <span className="bonus-final-multiplier">{Math.min(5000, bonusTotal)}× MULTIPLIER</span>
-                  <button className="bonus-start-button" onClick={() => { setBonusActive(false); setBonusEnding(false); setBonusBusy(false); }}>
+                  <button className="bonus-start-button" onClick={() => {
+                    setBonusExiting(true);
+                    window.setTimeout(() => {
+                      setBonusActive(false);
+                      setBonusEnding(false);
+                      setBonusBusy(false);
+                      setBonusExiting(false);
+                    }, 1250);
+                  }}>
                     <span>RETURN TO GAME</span><strong>CONTINUE</strong>
                   </button>
                 </div>

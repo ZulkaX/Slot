@@ -1100,3 +1100,97 @@ button { font: inherit; }
   filter: none !important;
   box-shadow: none !important;
 }
+
+
+/* Rebuild the console as one framed unit, aligned to the left side of the play area. */
+.game-heading {
+  width: min(1080px, calc(100% - 24px));
+  margin: clamp(8px, 1.6vh, 18px) auto 14px;
+  text-align: center;
+}
+.game-card {
+  width: min(1080px, calc(100% - 24px));
+  max-width: 1080px;
+  margin: 0 auto 0 max(12px, calc((100vw - 1320px) / 2));
+  padding: 14px 16px 15px !important;
+  border: 1px solid rgba(205,174,246,.24) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg, rgba(17,15,34,.76), rgba(8,10,26,.68)) !important;
+  box-shadow: 0 16px 50px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.07) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.game-meta {
+  display: grid;
+  grid-template-columns: 1fr minmax(0,1.5fr) 1fr;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 2px 8px;
+}
+.header-left-control { grid-column: 1; justify-self: start; }
+.header-result { grid-column: 2; grid-row: 1; justify-self: center; }
+.header-right-control { grid-column: 3; justify-self: end; }
+.board-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) 154px !important;
+  grid-template-rows: 1fr;
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+.board-layout > .reels-wrap {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  height: min(67svh, 650px) !important;
+  min-height: 540px !important;
+}
+.board-layout > .side-controls {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end !important;
+  justify-self: stretch;
+  width: 100% !important;
+  margin: 0 0 0 !important;
+  min-height: 0 !important;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid rgba(194,164,235,.2) !important;
+  border-radius: 11px;
+  background: rgba(3,6,19,.9) !important;
+  box-shadow: 0 7px 22px rgba(0,0,0,.3) !important;
+  backdrop-filter: none !important;
+}
+.board-layout > .side-controls .side-spin { height: 66px; flex-basis: 66px; }
+.board-layout > .side-controls .side-balance strong { font-size: 17px; }
+.board-layout > .side-controls .side-bet .bet-stepper strong { font-size: 17px; }
+@media (max-width: 1100px) {
+  .game-card, .game-heading {
+    width: min(100%, 1080px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+@media (max-width: 760px) {
+  .game-card { padding: 10px 9px !important; }
+  .board-layout { grid-template-columns: minmax(0,1fr) 132px !important; gap: 8px !important; }
+  .board-layout > .reels-wrap { height: min(63svh,570px) !important; min-height: 450px !important; }
+  .board-layout > .side-controls { padding: 9px 7px; gap: 8px; }
+  .board-layout > .side-controls .side-spin { height: 58px; flex-basis: 58px; }
+}
+@media (max-width: 600px) {
+  .game-heading { margin: 8px auto 10px; }
+  .game-card { width: calc(100% - 12px); padding: 8px 6px !important; }
+  .board-layout { grid-template-columns: minmax(0,1fr) 106px !important; gap: 5px !important; }
+  .board-layout > .reels-wrap { height: min(66svh,500px) !important; min-height: 360px !important; }
+  .board-layout > .side-controls { padding: 7px 5px; gap: 7px; }
+  .board-layout > .side-controls .side-spin { height: 52px; flex-basis: 52px; }
+}
+@media (max-width: 420px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 92px !important; gap: 4px !important; }
+  .board-layout > .reels-wrap { height: 48svh !important; min-height: 220px !important; }
+  .board-layout > .side-controls .side-balance strong,
+  .board-layout > .side-controls .side-bet .bet-stepper strong { font-size: 10px; }
+}

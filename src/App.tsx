@@ -38,6 +38,7 @@ function App() {
   const [bonusTotal, setBonusTotal] = useState(0);
   const [bonusBet, setBonusBet] = useState(0);
   const [bonusEnding, setBonusEnding] = useState(false);
+  const [bonusRollingCells, setBonusRollingCells] = useState<Record<number, number>>({});
 
   const symbolById = useMemo(
     () => new Map(SYMBOLS.map((symbol) => [symbol.id, symbol])),
@@ -91,23 +92,35 @@ function App() {
     const nextLives = hits > 0 ? 3 : bonusLives - 1;
     const fullBoard = nextBoard.every((value) => value !== null);
     const ended = fullBoard || nextLives <= 0;
-    setBonusBoard(nextBoard);
-    setBonusTotal(nextTotal);
-    setBonusLives(nextLives);
+
+    // Spin every still-empty cell first; the final board is revealed after the
+    // rolling wave has swept across the grid.
+    const rolling: Record<number, number> = {};
+    bonusBoard.forEach((value, index) => {
+      if (value === null) rolling[index] = Math.floor(Math.random() * 10);
+    });
+    setBonusRollingCells(rolling);
     setBonusWave((value) => value + 1);
-    if (ended) {
-      const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
-      setBonusEnding(true);
-      window.setTimeout(() => {
-        setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
-        setLastWin(Number((bonusBet * payoutMultiplier).toFixed(2)));
-        setBonusActive(false);
-        setBonusEnding(false);
+
+    window.setTimeout(() => {
+      setBonusBoard(nextBoard);
+      setBonusTotal(nextTotal);
+      setBonusLives(nextLives);
+      setBonusRollingCells({});
+      if (ended) {
+        const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
+        setBonusEnding(true);
+        window.setTimeout(() => {
+          setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
+          setLastWin(Number((bonusBet * payoutMultiplier).toFixed(2)));
+          setBonusActive(false);
+          setBonusEnding(false);
+          setBonusBusy(false);
+        }, 1800);
+      } else {
         setBonusBusy(false);
-      }, 1800);
-    } else {
-      window.setTimeout(() => setBonusBusy(false), 900);
-    }
+      }
+    }, 1900);
   };
 
   const runSpin = async () => {
@@ -318,11 +331,19 @@ function App() {
                 <div className="bonus-board" aria-label="6 by 6 multiplier board">
                   {bonusBoard.map((value, index) => (
                     <div
-                      className={`bonus-tile ${value !== null ? "is-filled" : ""}`}
+                      className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""}`}
                       key={index}
                       style={{ "--bonus-delay": `${(index % 6) * 55}ms` } as CSSProperties}
                     >
                       {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
+                      {value === null && bonusRollingCells[index] !== undefined && (
+                        <img
+                          className="bonus-roll-art"
+                          src={`/assets/${BONUS_MULTIPLIER_ASSETS[bonusRollingCells[index]]}`}
+                          alt=""
+                          aria-hidden="true"
+                        />
+                      )}
                     </div>
                   ))}
                 </div>

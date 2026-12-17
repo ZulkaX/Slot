@@ -44,6 +44,7 @@ function App() {
   const [bonusWave, setBonusWave] = useState(0);
   const [bonusTotal, setBonusTotal] = useState(0);
   const [bonusBet, setBonusBet] = useState(0);
+  const [bonusPayoutLimit, setBonusPayoutLimit] = useState(0);
   const [bonusEnding, setBonusEnding] = useState(false);
   const [bonusMaxWin, setBonusMaxWin] = useState(false);
   const [bonusRollingCells, setBonusRollingCells] = useState<Record<number, number>>({});
@@ -68,7 +69,8 @@ function App() {
     return () => cancelAnimationFrame(frame);
   }, [bonusEnding, bonusFinalWin, bonusMaxWin]);
 
-  const startBonus = (triggerBet: number) => {
+  const startBonus = (triggerBet: number, previousSpinWin = 0) => {
+    setBonusPayoutLimit(Math.max(0, triggerBet * 5000 - previousSpinWin));
     setBonusBoard(Array(36).fill(null));
     setBonusRows(4);
     setBonusUnlockingRow(null);
@@ -188,7 +190,7 @@ function App() {
     setBonusLives(nextLives);
     if (ended) {
       const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
-      const finalWin = Number((bonusBet * payoutMultiplier).toFixed(2));
+      const finalWin = Number(Math.min(bonusPayoutLimit, bonusBet * payoutMultiplier).toFixed(2));
       setBonusMaxWin(fullBoard);
       setBonusDisplayedWin(0);
       setBonusFinalWin(finalWin);
@@ -268,7 +270,7 @@ function App() {
     setGrid(next.grid);
     setResult(next);
     setSpinning(false);
-    if (scatterCount >= 3) startBonus(bet);
+    if (scatterCount >= 3) startBonus(bet, next.totalWin);
   };
 
   const adjustBet = (direction: -1 | 1) => {
@@ -534,7 +536,7 @@ function App() {
             <div className="rules-heading">
               <div className="eyebrow"><Sparkles size={13} /> MYSTIC CRYSTALS</div>
               <h2>GAME RULES & PAYOUTS</h2>
-              <p>Symbols pay anywhere on the board. Payouts depend on the total number of matching symbols in a spin.</p>
+              <p>Wins pay from left to right across 4, 5 or 6 consecutive reels. Matching symbols and WILDs can form multiple ways.</p>
             </div>
             <div className="paytable-scroll">
               <div className="payout-grid">
@@ -545,7 +547,7 @@ function App() {
                       <img src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt={symbol.name} />
                       <strong>{symbol.name}</strong>
                       <div className="payout-lines">
-                        {[6, 5, 4, 3].map((count) => (
+                        {[6, 5, 4].map((count) => (
                           <span key={count}><b>{count}×</b><em>{values?.[count] !== undefined ? `${values[count].toFixed(2)}×` : "—"}</em></span>
                         ))}
                       </div>
@@ -555,7 +557,7 @@ function App() {
               </div>
             </div>
             <div className="rules-specials">
-              <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Substitutes for regular symbols · random multiplier 2×–5×</small></span></div>
+              <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Substitutes for regular symbols and can help form winning ways.</small></span></div>
               <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Triggers Crystal Multiplier Bonus with 3+ scatters</small></span></div>
             </div>
             <p className="modal-note">Payouts are bet multipliers. For example, 5× means five times your bet.</p>

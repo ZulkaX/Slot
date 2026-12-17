@@ -103,8 +103,8 @@ function App() {
 
     setBonusWave((value) => value + 1);
     setBonusRollingCells(rolling);
-    for (let tick = 0; tick < 9; tick += 1) {
-      await wait(78 + tick * 10);
+    for (let tick = 0; tick < 10; tick += 1) {
+      await wait(135);
       const nextRolling: Record<number, number> = {};
       emptyCells.forEach((index) => {
         if (nextBoard[index] === null || rolling[index] !== undefined) {
@@ -113,7 +113,7 @@ function App() {
       });
       setBonusRollingCells(nextRolling);
     }
-    await wait(420);
+    await wait(260);
     setBonusRollingCells({});
 
     if (hits > 0) {

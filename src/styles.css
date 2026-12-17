@@ -1994,3 +1994,21 @@ button { font: inherit; }
   .bonus-tile.is-filled,
   .bonus-tile.is-filled img:not(.bonus-roll-art) { animation-duration: 1ms !important; }
 }
+
+/* Final override: constant-speed vertical reel travel, without easing snaps. */
+.bonus-tile.is-rolling {
+  animation: holdRespinPulse 900ms ease-in-out infinite alternate;
+}
+.bonus-tile .bonus-roll-art {
+  animation: crystalSmoothReel 230ms linear infinite !important;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  filter: drop-shadow(0 0 7px rgba(190,110,255,.62)) !important;
+}
+@keyframes crystalSmoothReel {
+  from { transform: translate3d(-50%, -145%, 0); }
+  to { transform: translate3d(-50%, 35%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonus-tile .bonus-roll-art { animation-duration: 1ms !important; }
+}

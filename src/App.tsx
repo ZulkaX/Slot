@@ -77,9 +77,10 @@ function App() {
     startBonus(bet);
   };
 
-  const runBonusWave = () => {
+  const runBonusWave = async () => {
     if (bonusBusy || !bonusActive || bonusEnding) return;
     setBonusBusy(true);
+
     const nextBoard = [...bonusBoard];
     let hits = 0;
     for (let index = 0; index < nextBoard.length; index += 1) {
@@ -93,34 +94,61 @@ function App() {
     const fullBoard = nextBoard.every((value) => value !== null);
     const ended = fullBoard || nextLives <= 0;
 
-    // Spin every still-empty cell first; the final board is revealed after the
-    // rolling wave has swept across the grid.
+    // Start all empty cells as individual mini-reels.
+    const emptyCells = bonusBoard
+      .map((value, index) => value === null ? index : -1)
+      .filter((index) => index >= 0);
     const rolling: Record<number, number> = {};
-    bonusBoard.forEach((value, index) => {
-      if (value === null) rolling[index] = Math.floor(Math.random() * 10);
-    });
+    emptyCells.forEach((index) => { rolling[index] = pickBonusMultiplier(); });
     setBonusRollingCells(rolling);
     setBonusWave((value) => value + 1);
 
-    window.setTimeout(() => {
-      setBonusBoard(nextBoard);
-      setBonusTotal(nextTotal);
-      setBonusLives(nextLives);
-      setBonusRollingCells({});
-      if (ended) {
-        const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
-        setBonusEnding(true);
-        window.setTimeout(() => {
-          setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
-          setLastWin(Number((bonusBet * payoutMultiplier).toFixed(2)));
-          setBonusActive(false);
-          setBonusEnding(false);
-          setBonusBusy(false);
-        }, 1800);
-      } else {
-        setBonusBusy(false);
+    // Cycle through changing multiplier faces, then progressively slow down.
+    for (let tick = 0; tick < 15; tick += 1) {
+      await wait(55 + tick * 7);
+      setBonusRollingCells((current) => {
+        const updated = { ...current };
+        Object.keys(updated).forEach((key) => {
+          updated[Number(key)] = pickBonusMultiplier();
+        });
+        return updated;
+      });
+    }
+
+    // Stop column-by-column, one cell at a time. Each stop resolves to either
+    // its actual multiplier or a genuinely empty tile.
+    const stopOrder = [...emptyCells].sort((a, b) =>
+      (a % 6) - (b % 6) || Math.floor(a / 6) - Math.floor(b / 6),
+    );
+    for (const index of stopOrder) {
+      await wait(72);
+      setBonusRollingCells((current) => {
+        const updated = { ...current };
+        delete updated[index];
+        return updated;
+      });
+      if (nextBoard[index] !== null) {
+        setBonusBoard((current) => {
+          const updated = [...current];
+          updated[index] = nextBoard[index];
+          return updated;
+        });
       }
-    }, 2600);
+    }
+
+    setBonusTotal(nextTotal);
+    setBonusLives(nextLives);
+    setBonusRollingCells({});
+    if (ended) {
+      const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
+      setBonusEnding(true);
+      await wait(1800);
+      setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
+      setLastWin(Number((bonusBet * payoutMultiplier).toFixed(2)));
+      setBonusActive(false);
+      setBonusEnding(false);
+    }
+    setBonusBusy(false);
   };
 
   const runSpin = async () => {

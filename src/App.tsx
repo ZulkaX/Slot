@@ -239,7 +239,7 @@ function App() {
       setWinHistory((history) => [...history, ...cascade.wins.map((win) => ({ symbol: win.symbol, payout: win.payout, reels: win.reels, ways: win.ways }))]);
       setCascadeCount(index + 1);
       setTumblePhase("win");
-      await wait(1050);
+      await wait(turboMode ? 368 : 1050);
 
       setTumblePhase("clear");
       setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));

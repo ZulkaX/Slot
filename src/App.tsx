@@ -456,7 +456,7 @@ function App() {
                     <strong>{money(balance)}</strong>
                   </div>
                   {bonusEnding ? (
-                    <div className="bonus-ending">{bonusColumns === 8 && bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"}</div>
+                    <div className="bonus-ending">{bonusRows === 6 && bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"}</div>
                   ) : (
                     <button className="spin-button side-spin bonus-reveal-button" onClick={runBonusWave} disabled={bonusBusy}>
                       <span className="spin-inner">

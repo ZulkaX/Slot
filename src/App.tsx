@@ -452,7 +452,7 @@ function App() {
                             <span className="bonus-lock-icon" aria-hidden="true">🔒</span>
                             {index % 6 === 0 && (
                               <span className="bonus-lock-progress">
-                                {Math.max(0, (row === 4 ? 6 : 12) - bonusBoard.filter((item) => item !== null).length)} MORE
+                                {Math.max(0, (row === 4 ? 6 : 12) - bonusBoard.filter((item) => item !== null).length)} MORE TO UNLOCK
                               </span>
                             )}
                           </div>

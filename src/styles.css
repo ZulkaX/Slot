@@ -2560,3 +2560,37 @@ button { font: inherit; }
   .bonus-lock-icon { font-size:18px; }
   .bonus-lock-progress { font-size:7px; letter-spacing:0; }
 }
+
+/* Center each locked-row progress message across all six tiles. */
+.bonus-tile.is-locked:first-child { overflow: visible; }
+.bonus-tile.is-locked .bonus-lock-content { position:relative; }
+.bonus-lock-progress {
+  position:absolute;
+  z-index:8;
+  left:0;
+  top:50%;
+  width:calc(600% + 5 * clamp(3px,.7vw,8px));
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:5px 10px;
+  border:1px solid rgba(204,166,255,.28);
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(18,11,34,.16),rgba(17,9,32,.88) 18%,rgba(17,9,32,.88) 82%,rgba(18,11,34,.16));
+  color:#f0d7ff;
+  font:900 clamp(12px,1.35vw,18px) 'DM Mono',monospace;
+  letter-spacing:.18em;
+  text-shadow:0 0 12px rgba(193,133,255,.65);
+  white-space:nowrap;
+  pointer-events:none;
+}
+@media(max-width:760px) {
+  .bonus-lock-progress {
+    width:calc(600% + 5 * clamp(3px,.7vw,8px));
+    min-height:25px;
+    font-size:clamp(10px,2.4vw,14px);
+    letter-spacing:.1em;
+  }
+}

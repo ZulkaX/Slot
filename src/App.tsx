@@ -117,15 +117,12 @@ function App() {
 
       <section className="game-card">
         <div className="game-meta">
-          <div className="vol-control">
+          <div className="header-left-control">
             <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Sümbolite väärtused" title="Sümbolite väärtused">
               <CircleHelp size={18} />
             </button>
-            <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Lülita heli sisse" : "Lülita heli välja"}>
-              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-            </button>
           </div>
-                  <div className="result-strip header-result" aria-live="polite">
+          <div className="result-strip header-result" aria-live="polite">
           {spinning ? (
             <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `KUKKUMINE ${cascadeCount} · ÕNN PÖÖRLEB...` : "ÕNN PÖÖRLEB..."}</>
           ) : lastWin > 0 ? (
@@ -136,8 +133,14 @@ function App() {
             <>VALMIS MÄNGIMA?</>
           )}
         </div>
+          <div className="header-right-control">
+            <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Lülita heli sisse" : "Lülita heli välja"}>
+              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            </button>
+          </div>
         </div>
 
+        <div className="board-layout">
         <div className={`reels-wrap ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "spin-drop" ? "is-spin-dropping" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
           <div className="reels-grid">
             {grid.map((column, colIndex) => (
@@ -166,36 +169,28 @@ function App() {
           <div className="reel-glow" />
         </div>
 
-        <div className="control-panel">
-          <div className="win-summary">
-            <span className="control-label"><Sparkles size={13} /> VIIMANE VÕIT</span>
-            <strong>{money(lastWin)}</strong>
+        <aside className="side-controls">
+          <div className="balance-box side-balance">
+            <span className="control-label"><Coins size={13} /> SALDO</span>
+            <strong>{money(balance)}</strong>
           </div>
-          <div className="right-controls">
-            <div className="balance-box">
-              <span className="control-label"><Coins size={13} /> KOGUSALDO</span>
-              <strong>{money(balance)}</strong>
+          <button className="spin-button side-spin" onClick={runSpin} disabled={spinning || balance < bet}>
+            <span className="spin-inner">
+              <span className="spin-caption">{spinning ? "ÕNN PÖÖRLEB" : "VAJUTA"}</span>
+              <strong>{spinning ? "..." : "SPIN"}</strong>
+            </span>
+          </button>
+          <div className="bet-control side-bet">
+            <span className="control-label">PANUS</span>
+            <div className="bet-stepper">
+              <button onClick={() => adjustBet(-1)} disabled={spinning || bet <= GAME_SETTINGS.minBet}>−</button>
+              <strong>{money(bet)}</strong>
+              <button onClick={() => adjustBet(1)} disabled={spinning || bet >= GAME_SETTINGS.maxBet}>+</button>
             </div>
-            <button className="spin-button" onClick={runSpin} disabled={spinning || balance < bet}>
-              <span className="spin-inner">
-                <span className="spin-caption">{spinning ? "ÕNN PÖÖRLEB" : "VAJUTA"}</span>
-                <strong>{spinning ? "..." : "SPIN"}</strong>
-              </span>
-            </button>
-            <div className="bet-control">
-              <span className="control-label">PANUS</span>
-              <div className="bet-stepper">
-                <button onClick={() => adjustBet(-1)} disabled={spinning || bet <= GAME_SETTINGS.minBet}>−</button>
-                <strong>{money(bet)}</strong>
-                <button onClick={() => adjustBet(1)} disabled={spinning || bet >= GAME_SETTINGS.maxBet}>+</button>
-              </div>
-              <span className="bet-range">0,20 € — 5,00 €</span>
-            </div>
+            <span className="bet-range">0,20 € — 5,00 €</span>
           </div>
-        </div>
-        <div className="game-footer">
-          <span>DEMO SALDO · PÄRISRAHA EI KASUTATA</span>
-          <button onClick={() => { setBalance(GAME_SETTINGS.startingBalance); setLastWin(0); setResult(null); }}>LÄHTESTA SALDO</button>
+          <button className="reset-balance" onClick={() => { setBalance(GAME_SETTINGS.startingBalance); setLastWin(0); setResult(null); }}>Lähtesta saldo</button>
+        </aside>
         </div>
       </section>
 

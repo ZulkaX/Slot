@@ -716,3 +716,105 @@ button { font: inherit; }
   .game-meta { min-height: 34px; grid-template-columns: 1fr minmax(0, 1.5fr) 1fr; }
   .header-result { height: 30px; font-size: 8px; gap: 5px; }
 }
+
+
+/* Side-mounted controls: preserve the 6x6 reel area and move all play controls beside it. */
+.game-card {
+  width: min(1080px, 100%);
+  max-width: 1080px;
+}
+.game-meta {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.5fr) 1fr;
+  align-items: center;
+}
+.header-left-control { grid-column: 1; justify-self: start; }
+.header-right-control { grid-column: 3; justify-self: end; }
+.header-result { grid-column: 2; grid-row: 1; }
+.board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 156px;
+  align-items: center;
+  gap: 16px;
+}
+.board-layout > .reels-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.side-controls {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 17px;
+  padding: 14px 3px;
+}
+.side-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(255,255,255,.13);
+}
+.side-balance strong {
+  color: #fff1d6;
+  font: 700 20px 'DM Mono', monospace;
+  white-space: nowrap;
+}
+.side-spin {
+  width: 100%;
+  height: 92px;
+  margin: 0 auto;
+}
+.side-bet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.side-bet .bet-stepper { gap: 7px; }
+.side-bet .bet-stepper button { width: 30px; height: 30px; font-size: 19px; }
+.side-bet .bet-stepper strong { min-width: 65px; font-size: 14px; }
+.side-bet .bet-range { font-size: 7px; }
+.reset-balance {
+  background: transparent;
+  border: 0;
+  color: rgba(221,207,237,.45);
+  font: 8px 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+@media (min-width: 601px) {
+  .board-layout .reels-wrap { height: min(67svh, 650px); min-height: 540px; }
+}
+@media (max-width: 760px) {
+  .game-card { width: min(100%, 620px); }
+  .board-layout { grid-template-columns: minmax(0,1fr) 112px; gap: 8px; }
+  .side-controls { gap: 12px; padding: 8px 0; }
+  .side-spin { height: 76px; }
+  .side-balance strong { font-size: 15px; }
+  .side-bet .bet-stepper { gap: 4px; }
+  .side-bet .bet-stepper button { width: 25px; height: 25px; }
+  .side-bet .bet-stepper strong { min-width: 49px; font-size: 11px; }
+}
+@media (max-width: 600px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 92px; gap: 5px; }
+  .side-controls { gap: 9px; }
+  .side-spin { height: 62px; }
+  .side-spin .spin-inner strong { font-size: 15px; }
+  .side-balance { padding: 5px 2px; }
+  .side-balance strong { font-size: 12px; }
+  .side-bet .bet-stepper { gap: 2px; }
+  .side-bet .bet-stepper button { width: 22px; height: 22px; font-size: 15px; }
+  .side-bet .bet-stepper strong { min-width: 43px; font-size: 10px; }
+  .side-bet .bet-range { font-size: 6px; }
+  .reset-balance { font-size: 6px; }
+}
+@media (max-width: 420px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 78px; gap: 3px; }
+  .side-spin { height: 55px; }
+  .side-balance strong { font-size: 10px; }
+}

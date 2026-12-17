@@ -38,17 +38,17 @@ export const SYMBOLS: {
   tier: "high" | "low" | "wild";
   weight: number;
 }[] = [
-  { id: "crown", name: "Kroon", glyph: "♛", tier: "high", weight: 5 },
-  { id: "diamond", name: "Teemant", glyph: "◆", tier: "high", weight: 6 },
+  { id: "crown", name: "Ametüst", glyph: "♛", tier: "high", weight: 5 },
+  { id: "diamond", name: "Safiir", glyph: "◆", tier: "high", weight: 6 },
   { id: "ruby", name: "Rubiin", glyph: "✦", tier: "high", weight: 6 },
-  { id: "sapphire", name: "Safiir", glyph: "✧", tier: "high", weight: 7 },
-  { id: "amethyst", name: "Ametüst", glyph: "✥", tier: "high", weight: 7 },
-  { id: "ace", name: "A", glyph: "A", tier: "low", weight: 12 },
-  { id: "king", name: "K", glyph: "K", tier: "low", weight: 12 },
-  { id: "queen", name: "Q", glyph: "Q", tier: "low", weight: 12 },
-  { id: "jack", name: "J", glyph: "J", tier: "low", weight: 12 },
-  { id: "ten", name: "10", glyph: "10", tier: "low", weight: 12 },
-  { id: "nine", name: "9", glyph: "9", tier: "low", weight: 12 },
+  { id: "sapphire", name: "Smaragd", glyph: "✧", tier: "high", weight: 7 },
+  { id: "amethyst", name: "Tsitriin", glyph: "✥", tier: "high", weight: 7 },
+  { id: "ace", name: "Sinine kristall", glyph: "A", tier: "low", weight: 12 },
+  { id: "king", name: "Punane kristall", glyph: "K", tier: "low", weight: 12 },
+  { id: "queen", name: "Roheline kristall", glyph: "Q", tier: "low", weight: 12 },
+  { id: "jack", name: "Tsitriin", glyph: "J", tier: "low", weight: 12 },
+  { id: "ten", name: "Kvarts", glyph: "10", tier: "low", weight: 12 },
+  { id: "nine", name: "Ametüsti geood", glyph: "9", tier: "low", weight: 12 },
   { id: "wild", name: "WILD", glyph: "W", tier: "wild", weight: 3 },
 ];
 

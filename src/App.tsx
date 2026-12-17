@@ -191,7 +191,7 @@ function App() {
     if (ended) {
       const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
       const finalWin = Number(Math.min(bonusPayoutLimit, bonusBet * payoutMultiplier).toFixed(2));
-      setBonusMaxWin(fullBoard);
+      setBonusMaxWin(fullBoard && finalWin >= bonusBet * 5000);
       setBonusDisplayedWin(0);
       setBonusFinalWin(finalWin);
       setBalance((value) => Number((value + finalWin).toFixed(2)));
@@ -490,7 +490,7 @@ function App() {
                     <strong>{money(balance)}</strong>
                   </div>
                   {bonusEnding ? (
-                    <div className="bonus-ending">{bonusRows === 6 && bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"}</div>
+                    <div className="bonus-ending">{bonusMaxWin ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"}</div>
                   ) : (
                     <button className="spin-button side-spin bonus-reveal-button" onClick={runBonusWave} disabled={bonusBusy}>
                       <span className="spin-inner">
@@ -510,7 +510,7 @@ function App() {
                   <h2>{bonusMaxWin ? "CRYSTAL KINGDOM JACKPOT!" : "BONUS COMPLETE"}</h2>
                   <p>{bonusMaxWin ? "MAXIMUM WIN UNLOCKED" : "YOUR TOTAL WIN"}</p>
                   <strong className="bonus-final-amount">{money(bonusDisplayedWin)}</strong>
-                  <span className="bonus-final-multiplier">{bonusMaxWin ? "5000× MAX WIN" : String(Math.min(5000, bonusTotal)) + "× MULTIPLIER"}</span>
+                  <span className="bonus-final-multiplier">{bonusMaxWin ? "5000× MAX WIN" : String(Number((bonusFinalWin / Math.max(bonusBet, 0.01)).toFixed(2))) + "× BONUS PAYOUT"}</span>
                   <button className="bonus-start-button" onClick={() => {
                     setBonusExiting(true);
                     window.setTimeout(() => {

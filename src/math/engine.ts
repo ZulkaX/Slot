@@ -1,6 +1,6 @@
 import { GAME_SETTINGS } from "../config/gameConfig";
 import { SYMBOLS } from "../game/symbols";
-import type { GameSymbol, SpinResult, SymbolId, Win } from "../game/types";
+import type { CascadeStep, GameSymbol, SpinResult, SymbolId, Win } from "../game/types";
 import { PAYTABLE } from "./paytable";
 
 const pickSymbol = (): GameSymbol => {
@@ -8,35 +8,24 @@ const pickSymbol = (): GameSymbol => {
   let roll = Math.random() * totalWeight;
   for (const symbol of SYMBOLS) {
     roll -= symbol.weight;
-    if (roll <= 0) {
-      return symbol.id === "wild"
-        ? { id: "wild", wildMultiplier: 2 + Math.floor(Math.random() * 4) }
-        : { id: symbol.id };
-    }
+    if (roll <= 0) return symbol.id === "wild"
+      ? { id: "wild", wildMultiplier: 2 + Math.floor(Math.random() * 4) }
+      : { id: symbol.id };
   }
   return { id: "nine" };
 };
 
 export function createGrid(): GameSymbol[][] {
-  // Võrgustik salvestatakse veergudena, et võiduteid kontrollida vasakult paremale.
   return Array.from({ length: GAME_SETTINGS.columns }, () =>
     Array.from({ length: GAME_SETTINGS.rows }, () => pickSymbol()),
   );
 }
 
-function countWaysAndMultiplier(
-  grid: GameSymbol[][],
-  symbol: SymbolId,
-  reelCount: number,
-): { ways: number; multiplierWays: number } {
+function countWaysAndMultiplier(grid: GameSymbol[][], symbol: SymbolId, reelCount: number) {
   let ways = 0;
   let multiplierWays = 0;
   const walk = (reel: number, runningMultiplier: number) => {
-    if (reel === reelCount) {
-      ways += 1;
-      multiplierWays += runningMultiplier;
-      return;
-    }
+    if (reel === reelCount) { ways += 1; multiplierWays += runningMultiplier; return; }
     for (const cell of grid[reel]) {
       if (cell.id === symbol) walk(reel + 1, runningMultiplier);
       else if (cell.id === "wild") walk(reel + 1, runningMultiplier * (cell.wildMultiplier ?? 2));
@@ -46,7 +35,7 @@ function countWaysAndMultiplier(
   return { ways, multiplierWays };
 }
 
-export function evaluateGrid(grid: GameSymbol[][], bet: number): SpinResult {
+function evaluateWins(grid: GameSymbol[][], bet: number): Win[] {
   const wins: Win[] = [];
   for (const symbol of SYMBOLS.filter((item) => item.tier !== "wild")) {
     let reels = 0;
@@ -58,12 +47,47 @@ export function evaluateGrid(grid: GameSymbol[][], bet: number): SpinResult {
     const pay = PAYTABLE[symbol.id]?.[reels] ?? 0;
     if (pay <= 0) continue;
     const { ways, multiplierWays } = countWaysAndMultiplier(grid, symbol.id, reels);
-    if (ways === 0) continue;
-    wins.push({ symbol: symbol.id, reels, ways, multiplierWays, payout: bet * pay * multiplierWays });
+    if (ways > 0) wins.push({ symbol: symbol.id, reels, ways, multiplierWays, payout: bet * pay * multiplierWays });
   }
-  return { grid, wins, totalWin: wins.reduce((sum, win) => sum + win.payout, 0) };
+  return wins;
+}
+
+function removeWinningSymbols(grid: GameSymbol[][], wins: Win[]): GameSymbol[][] {
+  const removals = grid.map((column) => column.map(() => false));
+  for (const win of wins) {
+    for (let reel = 0; reel < win.reels; reel += 1) {
+      for (let row = 0; row < grid[reel].length; row += 1) {
+        const cell = grid[reel][row];
+        if (cell.id === win.symbol || cell.id === "wild") removals[reel][row] = true;
+      }
+    }
+  }
+  return grid.map((column, reel) => {
+    const survivors = column.filter((_, row) => !removals[reel][row]);
+    const incoming = Array.from({ length: column.length - survivors.length }, () => pickSymbol());
+    return [...incoming, ...survivors];
+  });
+}
+
+export function evaluateGrid(grid: GameSymbol[][], bet: number): SpinResult {
+  const wins = evaluateWins(grid, bet);
+  const totalWin = wins.reduce((sum, win) => sum + win.payout, 0);
+  return { grid, wins, totalWin, cascades: wins.length ? [{ grid, wins, totalWin }] : [] };
 }
 
 export function spinGame(bet: number): SpinResult {
-  return evaluateGrid(createGrid(), bet);
+  let grid = createGrid();
+  const cascades: CascadeStep[] = [];
+  const allWins: Win[] = [];
+  let totalWin = 0;
+  for (let index = 0; index < 100; index += 1) {
+    const wins = evaluateWins(grid, bet);
+    if (!wins.length) break;
+    const cascadeWin = wins.reduce((sum, win) => sum + win.payout, 0);
+    cascades.push({ grid, wins, totalWin: cascadeWin });
+    allWins.push(...wins);
+    totalWin += cascadeWin;
+    grid = removeWinningSymbols(grid, wins);
+  }
+  return { grid, wins: allWins, totalWin, cascades };
 }

@@ -4,6 +4,8 @@ import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } fr
 import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET } from "./visuals/assets";
 import { GAME_SETTINGS } from "./config/gameConfig";
 
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
 const money = (value: number) =>
   new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR" }).format(value);
 
@@ -20,6 +22,7 @@ function App() {
   const [lastWin, setLastWin] = useState(0);
   const [result, setResult] = useState<SpinResult | null>(null);
   const [spinning, setSpinning] = useState(false);
+  const [cascadeCount, setCascadeCount] = useState(0);
   const [muted, setMuted] = useState(true);
   const [showPaytable, setShowPaytable] = useState(false);
 
@@ -28,25 +31,32 @@ function App() {
     [],
   );
 
-  const runSpin = () => {
+  const runSpin = async () => {
     if (spinning || balance < bet) return;
     setSpinning(true);
     setBalance((value) => Number((value - bet).toFixed(2)));
     setLastWin(0);
+    setCascadeCount(0);
     setResult(null);
 
-    window.setTimeout(() => {
-      const next = spinGame(bet);
-      setGrid(next.grid);
-      setResult(next);
-      setLastWin(next.totalWin);
-      setBalance((value) => Number((value + next.totalWin).toFixed(2)));
-      setSpinning(false);
-    }, GAME_SETTINGS.spinAnimationMs);
+    await wait(GAME_SETTINGS.spinAnimationMs);
+    const next = spinGame(bet);
+    for (let index = 0; index < next.cascades.length; index += 1) {
+      const cascade = next.cascades[index];
+      setGrid(cascade.grid);
+      setResult({ ...cascade, cascades: next.cascades });
+      setCascadeCount(index + 1);
+      setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));
+      setBalance((value) => Number((value + cascade.totalWin).toFixed(2)));
+      await wait(560);
+    }
+    setGrid(next.grid);
+    setResult(next);
+    setSpinning(false);
   };
 
   const adjustBet = (direction: -1 | 1) => {
-    const next = Math.min(GAME_SETTINGS.maxBet, Math.max(GAME_SETTINGS.minBet, Number((bet + GAME_SETTINGS.betStep).toFixed(2))));
+    const next = Math.min(GAME_SETTINGS.maxBet, Math.max(GAME_SETTINGS.minBet, Number((bet + direction * GAME_SETTINGS.betStep).toFixed(2))));
     setBet(next);
   };
 

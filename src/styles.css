@@ -2012,3 +2012,14 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .bonus-tile .bonus-roll-art { animation-duration: 1ms !important; }
 }
+
+/* Wave-stop reveal: each winning multiplier lands with a distinct spring pulse. */
+.bonus-tile.is-filled {
+  animation: crystalMultiplierBounce 680ms cubic-bezier(.2,.8,.25,1) both;
+}
+.bonus-tile.is-filled img:not(.bonus-roll-art) {
+  animation: crystalMultiplierImageBounce 680ms cubic-bezier(.2,.8,.25,1) both;
+}
+.bonus-tile.is-rolling {
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}

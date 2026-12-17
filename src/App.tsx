@@ -113,13 +113,26 @@ function App() {
       });
       setBonusRollingCells(nextRolling);
     }
-    await wait(260);
-    setBonusRollingCells({});
-
-    if (hits > 0) {
-      setBonusBoard(nextBoard);
-      await wait(720);
+    // Stop the shared respin in a sweeping wave: left-to-right columns,
+    // top-to-bottom within each column. Each landed multiplier locks with a beat.
+    const stopOrder = [...emptyCells].sort((a, b) =>
+      (a % 8) - (b % 8) || Math.floor(a / 8) - Math.floor(b / 8),
+    );
+    const rollingAtStop = { ...rolling };
+    const revealedBoard = [...bonusBoard];
+    for (const index of stopOrder) {
+      delete rollingAtStop[index];
+      setBonusRollingCells({ ...rollingAtStop });
+      if (nextBoard[index] !== null) {
+        revealedBoard[index] = nextBoard[index];
+        setBonusBoard([...revealedBoard]);
+        await wait(210);
+      } else {
+        await wait(62);
+      }
     }
+    setBonusRollingCells({});
+    if (hits > 0) await wait(480);
 
     // A completely filled column unlocks one additional column, up to eight.
     let nextColumns = bonusColumns;

@@ -360,24 +360,25 @@ function App() {
             </section>
             <section className="game-card bonus-game-card">
               <div className="board-layout bonus-board-layout">
-                <div className="bonus-board" aria-label="6 by 6 multiplier board">
-                  {bonusBoard.map((value, index) => (
-                    <div
-                      className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""}`}
-                      key={index}
-                      style={{ "--bonus-delay": "0ms" } as CSSProperties}
-                    >
-                      {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
-                      {value === null && bonusRollingCells[index] !== undefined && (
-                        <img
-                          className="bonus-roll-art"
-                          src={`/assets/${BONUS_MULTIPLIER_ASSETS[bonusRollingCells[index]]}`}
-                          alt=""
-                          aria-hidden="true"
-                        />
-                      )}
-                    </div>
-                  ))}
+                <div className="bonus-board" aria-label={`6 rows by ${bonusColumns} columns multiplier board`}>
+                  {Array.from({ length: bonusColumns * 6 }, (_, visibleIndex) => {
+                    const row = Math.floor(visibleIndex / bonusColumns);
+                    const column = visibleIndex % bonusColumns;
+                    const index = row * 8 + column;
+                    const value = bonusBoard[index];
+                    return (
+                      <div
+                        className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""}`}
+                        key={index}
+                        style={{ "--bonus-delay": "0ms" } as CSSProperties}
+                      >
+                        {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
+                        {value === null && bonusRollingCells[index] !== undefined && (
+                          <img className="bonus-roll-art" src={`/assets/${BONUS_MULTIPLIER_ASSETS[bonusRollingCells[index]]}`} alt="" aria-hidden="true" />
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
                 <aside className="side-controls bonus-side-controls">
                   <div className="side-topbar bonus-topbar">

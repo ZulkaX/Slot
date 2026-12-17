@@ -1892,7 +1892,7 @@ button { font: inherit; }
   z-index: 3;
   opacity: 1;
   filter: drop-shadow(0 0 8px rgba(190, 110, 255, .68));
-  animation: bonusSingleReelSpin 105ms linear infinite;
+  animation: bonusSingleReelSpin 115ms linear infinite;
   will-change: transform, filter;
 }
 @keyframes bonusSingleReelSpin {
@@ -1914,4 +1914,13 @@ button { font: inherit; }
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+
+/* A little more anticipation as each tile locks into its final result. */
+.bonus-tile.is-rolling {
+  box-shadow: inset 0 0 25px rgba(196,126,255,.38), 0 0 16px rgba(196,126,255,.34);
+}
+.bonus-tile.is-filled {
+  animation-duration: 480ms;
 }

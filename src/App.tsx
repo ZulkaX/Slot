@@ -107,12 +107,13 @@ function App() {
     setBonusWave((value) => value + 1);
     for (const index of stopOrder) {
       setBonusRollingCells({ [index]: pickBonusMultiplier() });
-      // Fast reel-like symbol cycling, then a short deceleration before stop.
-      for (let tick = 0; tick < 3; tick += 1) {
-        await wait(34);
+      // Longer reel run with a gradual slowdown and a suspenseful hold.
+      const reelIntervals = [42, 50, 62, 78, 96];
+      for (const interval of reelIntervals) {
+        await wait(interval);
         setBonusRollingCells({ [index]: pickBonusMultiplier() });
       }
-      await wait(52);
+      await wait(155);
 
       setBonusRollingCells({});
       if (nextBoard[index] !== null) {
@@ -122,7 +123,7 @@ function App() {
           return updated;
         });
       }
-      await wait(24);
+      await wait(nextBoard[index] !== null ? 145 : 85);
     }
 
     setBonusTotal(nextTotal);

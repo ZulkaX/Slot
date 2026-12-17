@@ -187,7 +187,6 @@ function App() {
               <strong>{money(bet)}</strong>
               <button onClick={() => adjustBet(1)} disabled={spinning || bet >= GAME_SETTINGS.maxBet}>+</button>
             </div>
-            <span className="bet-range">0,20 € — 5,00 €</span>
           </div>
           <button className="reset-balance" onClick={() => { setBalance(GAME_SETTINGS.startingBalance); setLastWin(0); setResult(null); }}>Lähtesta saldo</button>
         </aside>

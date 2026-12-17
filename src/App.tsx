@@ -439,7 +439,7 @@ function App() {
               </section>
             ) : (
             <section className="game-card bonus-game-card">
-              <div className="bonus-max-prompt"><span>CRYSTAL CHALLENGE</span><strong>FILL THE ENTIRE BOARD</strong><em>UNLOCK ALL 6 ROWS TO WIN 5000×</em></div>
+              <div className="bonus-max-prompt"><span>CRYSTAL CHALLENGE</span><strong>FILL THE ENTIRE BOARD</strong><em>FILL ALL 36 SLOTS TO WIN 5000×</em></div>
               <div className="board-layout bonus-board-layout">
                 <div className="bonus-board" aria-label={`${bonusRows} active rows out of 6, 6 columns`}>
                   {Array.from({ length: 36 }, (_, index) => {

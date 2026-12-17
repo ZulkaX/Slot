@@ -2907,3 +2907,25 @@ button { font: inherit; }
 .side-topbar { gap: 3px; }
 .side-topbar .mode-button { padding-inline: 4px; font-size: 7px; gap: 2px; }
 .side-topbar .mode-button svg { width: 11px; height: 11px; }
+
+
+/* Turbo and Auto sit directly beneath the main Spin control. */
+.side-spin-modes {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: -7px;
+  margin-bottom: 5px;
+}
+.side-spin-modes .mode-button {
+  flex: 1 1 0;
+  max-width: 88px;
+  min-height: 31px;
+  font-size: 8px;
+}
+@media(max-width:760px) {
+  .side-spin-modes { gap: 5px; margin-top: -5px; }
+  .side-spin-modes .mode-button { min-height: 28px; font-size: 7px; }
+}

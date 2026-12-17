@@ -3,16 +3,18 @@ import { SYMBOLS } from "../game/symbols";
 import type { CascadeStep, GameSymbol, SpinResult, SymbolId, Win } from "../game/types";
 import { PAYTABLE } from "./paytable";
 
+let nextCellInstanceId = 0;
+
 const pickSymbol = (): GameSymbol => {
   const totalWeight = SYMBOLS.reduce((sum, symbol) => sum + symbol.weight, 0);
   let roll = Math.random() * totalWeight;
   for (const symbol of SYMBOLS) {
     roll -= symbol.weight;
     if (roll <= 0) return symbol.id === "wild"
-      ? { id: "wild", wildMultiplier: 2 + Math.floor(Math.random() * 4) }
-      : { id: symbol.id };
+      ? { id: "wild", wildMultiplier: 2 + Math.floor(Math.random() * 4), instanceId: ++nextCellInstanceId }
+      : { id: symbol.id, instanceId: ++nextCellInstanceId };
   }
-  return { id: "nine" };
+  return { id: "nine", instanceId: ++nextCellInstanceId };
 };
 
 export function createGrid(): GameSymbol[][] {

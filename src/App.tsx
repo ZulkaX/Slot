@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { AudioLines, CircleHelp, Coins, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } from "./game";
 import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET } from "./visuals/assets";
@@ -23,7 +23,9 @@ function App() {
   const [result, setResult] = useState<SpinResult | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [cascadeCount, setCascadeCount] = useState(0);
-  const [tumblePhase, setTumblePhase] = useState<"idle" | "win" | "drop">("idle");
+  const [tumblePhase, setTumblePhase] = useState<"idle" | "win" | "clear" | "drop">("idle");
+  const [winningCellIds, setWinningCellIds] = useState<Set<number>>(new Set());
+  const [dropOffsets, setDropOffsets] = useState<Record<number, number>>({});
   const [muted, setMuted] = useState(true);
   const [showPaytable, setShowPaytable] = useState(false);
 
@@ -45,19 +47,50 @@ function App() {
     const next = spinGame(bet);
     for (let index = 0; index < next.cascades.length; index += 1) {
       const cascade = next.cascades[index];
+      const nextGrid = next.cascades[index + 1]?.grid ?? next.grid;
+      const winningIds = new Set<number>();
+      cascade.grid.forEach((column, colIndex) => column.forEach((cell) => {
+        if (cell.instanceId !== undefined && cascade.wins.some((win) =>
+          colIndex < win.reels && (cell.id === win.symbol || cell.id === "wild"),
+        )) winningIds.add(cell.instanceId);
+      }));
+
+      setDropOffsets({});
+      setWinningCellIds(winningIds);
       setGrid(cascade.grid);
       setResult({ ...cascade, cascades: next.cascades });
       setCascadeCount(index + 1);
       setTumblePhase("win");
+      await wait(1050);
+
+      setTumblePhase("clear");
       setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));
       setBalance((value) => Number((value + cascade.totalWin).toFixed(2)));
-      await wait(1250);
+      await wait(520);
 
+      const previousPositions = new Map<number, { col: number; row: number }>();
+      cascade.grid.forEach((column, col) => column.forEach((cell, row) => {
+        if (cell.instanceId !== undefined) previousPositions.set(cell.instanceId, { col, row });
+      }));
+      const offsets: Record<number, number> = {};
+      nextGrid.forEach((column, col) => column.forEach((cell, row) => {
+        if (cell.instanceId === undefined) return;
+        const previous = previousPositions.get(cell.instanceId);
+        if (!previous || previous.col !== col || previous.row !== row) {
+          offsets[cell.instanceId] = previous ? Math.max(1, row - previous.row) : row + 1;
+        }
+      }));
+      setWinningCellIds(new Set());
+      setDropOffsets(offsets);
+      setGrid(nextGrid);
       setTumblePhase("drop");
-      setGrid(next.cascades[index + 1]?.grid ?? next.grid);
-      await wait(1450);
+      await wait(1250);
+      setTumblePhase("idle");
+      setDropOffsets({});
     }
     setTumblePhase("idle");
+    setWinningCellIds(new Set());
+    setDropOffsets({});
     setGrid(next.grid);
     setResult(next);
     setSpinning(false);
@@ -100,7 +133,7 @@ function App() {
           </div>
         </div>
 
-        <div className={`reels-wrap ${spinning ? "is-spinning" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
+        <div className={`reels-wrap ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
           <div className="reels-grid">
             {grid.map((column, colIndex) => (
               <div className="reel-column" key={colIndex}>
@@ -108,7 +141,11 @@ function App() {
                   const symbol = symbolById.get(cell.id);
                   const isWild = cell.id === "wild";
                   return (
-                    <div className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${tumblePhase === "win" && result?.wins.some((win) => win.symbol === cell.id) ? "win-cell" : ""}`} key={`${cascadeCount}-${colIndex}-${rowIndex}`}>
+                    <div
+                      className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${cell.instanceId !== undefined && winningCellIds.has(cell.instanceId) ? "win-cell" : ""} ${cell.instanceId !== undefined && dropOffsets[cell.instanceId] !== undefined ? "drop-cell" : ""}`}
+                      key={cell.instanceId ?? `initial-${colIndex}-${rowIndex}`}
+                      style={cell.instanceId !== undefined && dropOffsets[cell.instanceId] !== undefined ? ({ "--drop-rows": dropOffsets[cell.instanceId] } as CSSProperties) : undefined}
+                    >
                       <img className="symbol-art" src={`/assets/${ASSET_BY_ID[cell.id]}`} alt={symbol?.name ?? cell.id} draggable={false} />
                       {isWild && <span className="wild-tag">WILD</span>}
                       {isWild && <span className="wild-mult-badge">{cell.wildMultiplier}×</span>}

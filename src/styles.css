@@ -818,3 +818,88 @@ button { font: inherit; }
   .side-spin { height: 55px; }
   .side-balance strong { font-size: 10px; }
 }
+
+
+/* Compact framed control pod at the lower-right of the reel board. */
+.board-layout {
+  grid-template-columns: minmax(0, 1fr) 174px;
+  align-items: stretch;
+  gap: 14px;
+}
+.board-layout > .reels-wrap {
+  align-self: stretch;
+}
+.side-controls {
+  align-self: end;
+  justify-content: flex-start;
+  gap: 13px;
+  margin-bottom: 0;
+  padding: 14px 12px 12px;
+  min-height: 238px;
+  border: 1px solid rgba(218,190,255,.25);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(20,17,39,.72), rgba(8,12,30,.66));
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 8px 26px rgba(0,0,0,.18);
+  backdrop-filter: blur(7px);
+}
+.side-balance {
+  width: 100%;
+  border-bottom: 1px solid rgba(255,255,255,.13);
+  padding: 0 1px 9px;
+  gap: 4px;
+}
+.side-balance strong { font-size: 19px; }
+.side-spin {
+  width: 100%;
+  height: 72px;
+  flex: 0 0 72px;
+}
+.side-bet {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px 3px;
+}
+.side-bet > .control-label { grid-column: 1 / -1; text-align: center; }
+.side-bet .bet-stepper { gap: 7px; }
+.side-bet .bet-stepper button { width: 27px; height: 27px; }
+.side-bet .bet-stepper strong { min-width: 62px; font-size: 13px; }
+.side-bet .bet-range { align-self: center; font-size: 7px; white-space: nowrap; }
+.reset-balance { margin-top: auto; }
+@media (max-width: 760px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 145px; gap: 9px; }
+  .side-controls {
+    min-height: 218px;
+    padding: 11px 8px;
+    gap: 10px;
+  }
+  .side-spin { height: 64px; flex-basis: 64px; }
+  .side-balance strong { font-size: 15px; }
+  .side-bet .bet-stepper { gap: 4px; }
+  .side-bet .bet-stepper button { width: 24px; height: 24px; }
+  .side-bet .bet-stepper strong { min-width: 52px; font-size: 11px; }
+}
+@media (max-width: 600px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 118px; gap: 6px; }
+  .side-controls {
+    min-height: 192px;
+    padding: 9px 6px;
+    gap: 8px;
+    border-radius: 9px;
+  }
+  .side-spin { height: 56px; flex-basis: 56px; }
+  .side-balance { padding-bottom: 6px; }
+  .side-balance strong { font-size: 12px; }
+  .side-bet .bet-stepper { gap: 2px; }
+  .side-bet .bet-stepper button { width: 21px; height: 21px; font-size: 14px; }
+  .side-bet .bet-stepper strong { min-width: 44px; font-size: 10px; }
+  .side-bet .bet-range { font-size: 6px; }
+  .reset-balance { font-size: 6px; }
+}
+@media (max-width: 420px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 104px; gap: 4px; }
+  .side-controls { min-height: 180px; padding: 7px 4px; }
+  .side-spin { height: 50px; flex-basis: 50px; }
+  .side-balance strong { font-size: 10px; }
+  .side-bet .bet-stepper strong { min-width: 38px; font-size: 9px; }
+}

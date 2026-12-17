@@ -168,25 +168,31 @@ function App() {
         </div>
 
         <div className="control-panel">
-          <div className="balance-box">
-            <span className="control-label"><Coins size={13} /> SALDO</span>
-            <strong>{money(balance)}</strong>
+          <div className="win-summary">
+            <span className="control-label"><Sparkles size={13} /> VIIMANE VÕIT</span>
+            <strong>{money(lastWin)}</strong>
           </div>
-          <div className="bet-control">
-            <span className="control-label">PANUS</span>
-            <div className="bet-stepper">
-              <button onClick={() => adjustBet(-1)} disabled={spinning || bet <= GAME_SETTINGS.minBet}>−</button>
-              <strong>{money(bet)}</strong>
-              <button onClick={() => adjustBet(1)} disabled={spinning || bet >= GAME_SETTINGS.maxBet}>+</button>
+          <div className="right-controls">
+            <div className="balance-box">
+              <span className="control-label"><Coins size={13} /> KOGUSALDO</span>
+              <strong>{money(balance)}</strong>
             </div>
-            <span className="bet-range">0,20 € — 5,00 €</span>
+            <button className="spin-button" onClick={runSpin} disabled={spinning || balance < bet}>
+              <span className="spin-inner">
+                <span className="spin-caption">{spinning ? "ÕNN PÖÖRLEB" : "VAJUTA"}</span>
+                <strong>{spinning ? "..." : "SPIN"}</strong>
+              </span>
+            </button>
+            <div className="bet-control">
+              <span className="control-label">PANUS</span>
+              <div className="bet-stepper">
+                <button onClick={() => adjustBet(-1)} disabled={spinning || bet <= GAME_SETTINGS.minBet}>−</button>
+                <strong>{money(bet)}</strong>
+                <button onClick={() => adjustBet(1)} disabled={spinning || bet >= GAME_SETTINGS.maxBet}>+</button>
+              </div>
+              <span className="bet-range">0,20 € — 5,00 €</span>
+            </div>
           </div>
-          <button className="spin-button" onClick={runSpin} disabled={spinning || balance < bet}>
-            <span className="spin-inner">
-              <span className="spin-caption">{spinning ? "ÕNN PÖÖRLEB" : "VAJUTA"}</span>
-              <strong>{spinning ? "..." : "SPIN"}</strong>
-            </span>
-          </button>
         </div>
         <div className="game-footer">
           <span>DEMO SALDO · PÄRISRAHA EI KASUTATA</span>
@@ -196,32 +202,36 @@ function App() {
 
       {showPaytable && (
         <div className="modal-backdrop" onClick={() => setShowPaytable(false)}>
-          <section className="paytable-modal" onClick={(event) => event.stopPropagation()}>
+          <section className="paytable-modal rules-modal" onClick={(event) => event.stopPropagation()}>
             <button className="modal-close" onClick={() => setShowPaytable(false)}>×</button>
-            <div className="eyebrow"><Sparkles size={13} /> VÄLJAMAKSED</div>
-            <h2>Sümbolite väärtused</h2>
-            <p className="paytable-intro">Võidud on näidatud panuse kordajatena. Sümbolid maksavad alates 3 samast sümbolist järjest vasakult paremale.</p>
+            <div className="rules-heading">
+              <div className="eyebrow"><Sparkles size={13} /> MYSTIC CRYSTALS</div>
+              <h2>MÄNGU REEGLID JA VÄLJAMAKSED</h2>
+              <p>Sümbolid maksavad kõikjal mängulaual. Võidu suurus sõltub sama sümboli koguarvust ühel keerutusel.</p>
+            </div>
             <div className="paytable-scroll">
-              <table className="paytable-table">
-                <thead><tr><th>SÜMBOL</th><th>3×</th><th>4×</th><th>5×</th><th>6×</th></tr></thead>
-                <tbody>
-                  {SYMBOLS.filter((symbol) => symbol.id !== "wild").map((symbol) => {
-                    const values = PAYTABLE[symbol.id];
-                    return (
-                      <tr key={symbol.id}>
-                        <td className="paytable-symbol"><img src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt="" /><span>{symbol.name}</span></td>
-                        {[3, 4, 5, 6].map((count) => <td key={count}>{values?.[count] ?? "—"}×</td>)}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div className="payout-grid">
+                {SYMBOLS.filter((symbol) => symbol.id !== "wild").map((symbol) => {
+                  const values = PAYTABLE[symbol.id];
+                  return (
+                    <article className="payout-card" key={symbol.id}>
+                      <img src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt={symbol.name} />
+                      <strong>{symbol.name}</strong>
+                      <div className="payout-lines">
+                        {[6, 5, 4, 3].map((count) => (
+                          <span key={count}><b>{count}×</b><em>{values?.[count] !== undefined ? `${values[count].toFixed(2)}×` : "—"}</em></span>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
-            <div className="paytable-specials">
-              <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Asendab teisi sümboleid · kordaja 2×–5×</small></span></div>
-              <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Boonussümbol</small></span></div>
+            <div className="rules-specials">
+              <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Asendab tavalisi sümboleid · juhuslik kordaja 2×–5×</small></span></div>
+              <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Boonussümbol · ilmub eraldi boonusmehhanismis</small></span></div>
             </div>
-            <p className="modal-note">Väärtused on panuse kordajad. Wildi kordajad rakenduvad võidule vastavalt mängumehaanikale.</p>
+            <p className="modal-note">Väljamaksed on panuse kordajad. Näiteks 5× tähendab viiekordset panust.</p>
           </section>
         </div>
       )}

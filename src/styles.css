@@ -553,3 +553,142 @@ button { font: inherit; }
   .game-heading { display: none; }
   .reels-wrap { height: 58svh; min-height: 390px; }
 }
+
+
+/* Bottom controls inspired by the supplied casino layout. */
+.control-panel {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(250px, 310px);
+  align-items: end;
+  gap: 18px;
+  padding: 12px 4px 13px;
+}
+.win-summary {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 76px;
+  justify-content: center;
+}
+.win-summary strong {
+  color: var(--gold);
+  font: 600 20px 'DM Mono', monospace;
+}
+.right-controls {
+  display: grid;
+  grid-template-columns: 1fr 118px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+.right-controls .balance-box {
+  grid-column: 1 / -1;
+  justify-self: end;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 0 4px 4px;
+}
+.right-controls .balance-box strong { font-size: 19px; }
+.right-controls .spin-button {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  width: 118px;
+  height: 74px;
+}
+.right-controls .bet-control {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+  align-items: center;
+  gap: 5px;
+}
+.right-controls .bet-stepper { gap: 10px; }
+.right-controls .bet-stepper button { width: 30px; height: 30px; font-size: 19px; }
+.right-controls .bet-stepper strong { min-width: 70px; font-size: 15px; }
+.right-controls .bet-range { font-size: 7px; }
+.rules-modal {
+  width: min(760px, 96vw);
+  max-height: min(90svh, 820px);
+  padding: 22px 24px 16px;
+  background: linear-gradient(145deg, rgba(25,20,39,.98), rgba(7,8,19,.98));
+}
+.rules-heading { text-align: center; padding: 0 20px 12px; }
+.rules-heading .eyebrow { justify-content: center; }
+.rules-heading h2 {
+  margin: 6px 0 5px;
+  font: 700 17px 'Manrope', sans-serif;
+  letter-spacing: .12em;
+  color: #f7e9d1;
+}
+.rules-heading p {
+  max-width: 570px;
+  margin: 0 auto;
+  color: #c1b6c9;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.rules-modal .paytable-scroll { overflow: auto; }
+.payout-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 8px;
+  padding: 6px 2px 10px;
+}
+.payout-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 5px 8px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+}
+.payout-card > img { width: 62px; height: 62px; object-fit: contain; }
+.payout-card > strong {
+  margin: 1px 0 5px;
+  color: #f0d7a3;
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.payout-lines { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+.payout-lines span { display: flex; justify-content: space-between; gap: 3px; color: #e8dfeb; font: 9px 'DM Mono', monospace; }
+.payout-lines b { color: #a99db9; font-weight: 400; }
+.payout-lines em { color: #f2d89e; font-style: normal; }
+.rules-specials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  padding-top: 8px;
+}
+.rules-specials > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+  background: rgba(255,255,255,.035);
+}
+.rules-specials img { width: 45px; height: 45px; object-fit: contain; }
+.rules-specials span { display: flex; flex-direction: column; gap: 4px; }
+.rules-specials strong { color: #f3d69a; font: 11px 'DM Mono',monospace; }
+.rules-specials small { color: #bdb2c5; font-size: 9px; line-height: 1.4; }
+.rules-modal .modal-note { margin: 8px 0 0; padding-top: 7px; font-size: 9px; }
+@media (max-width: 600px) {
+  .control-panel { grid-template-columns: 1fr; gap: 4px; }
+  .win-summary { min-height: 34px; gap: 2px; }
+  .win-summary strong { font-size: 15px; }
+  .right-controls { grid-template-columns: 1fr 96px; gap: 5px 8px; }
+  .right-controls .spin-button { width: 96px; height: 64px; }
+  .right-controls .bet-stepper { gap: 6px; }
+  .right-controls .bet-stepper strong { min-width: 57px; font-size: 12px; }
+  .rules-modal { padding: 20px 12px 12px; }
+  .payout-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .payout-card > img { width: 48px; height: 48px; }
+  .payout-lines span { font-size: 8px; }
+  .rules-specials img { width: 36px; height: 36px; }
+}

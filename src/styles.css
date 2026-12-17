@@ -1046,3 +1046,47 @@ button { font: inherit; }
   .board-layout { grid-template-columns: minmax(0,1fr) 104px !important; gap: 4px !important; }
   .board-layout > .reels-wrap { height: 48svh !important; min-height: 220px !important; }
 }
+
+
+/* Final visual cleanup: keep the side pod at the lower-right, but remove the empty framed panel above it. */
+.game-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 10px 0 0 !important;
+}
+.board-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 174px !important;
+  align-items: end !important;
+  gap: 14px !important;
+  background: transparent !important;
+}
+.board-layout > .reels-wrap {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  width: 100%;
+}
+.board-layout > .side-controls {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end !important;
+  justify-self: stretch;
+  width: 100% !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  background: rgba(5, 8, 23, .9) !important;
+  border: 1px solid rgba(194,164,235,.16) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.24) !important;
+}
+@media (max-width: 760px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 145px !important; }
+}
+@media (max-width: 600px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 118px !important; }
+}
+@media (max-width: 420px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 104px !important; }
+}

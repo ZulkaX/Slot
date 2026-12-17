@@ -13,8 +13,8 @@ export const ASSET_BY_ID: Record<SymbolId, string> = {
   jack: "09_citrine_low.png",
   ten: "10_clear_quartz_low.png",
   nine: "11_amethyst_geode_low.png",
-  wild: "Glowing Wild Purple Crystal Emblem.png",
+  wild: "Glowing Wild Purple Crystal Emblem.webp",
 };
 
-export const SCATTER_ASSET = "Glowing Crystal Scatter Emblem.png";
-export const BACKGROUND_ASSET = "Mystic Crystal Cave Backdrop.png";
+export const SCATTER_ASSET = "Glowing Crystal Scatter Emblem.webp";
+export const BACKGROUND_ASSET = "Mystic Crystal Cave Backdrop.webp";

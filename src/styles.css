@@ -187,24 +187,31 @@ button { font: inherit; }
 }
 
 
-/* Initial spin: top row lands first, then each row follows in a smooth wave */
+/* Initial spin: keep each tile in place and animate only its symbol artwork.
+   This prevents the next row's symbols from showing through behind moving tiles. */
 .is-spin-dropping .reel-column .symbol-cell {
-  animation: openingRowFall 620ms cubic-bezier(.2,.72,.22,1) both;
+  animation: none !important;
 }
-.is-spin-dropping .reel-column .symbol-cell:nth-child(1) { animation-delay: 0ms; }
-.is-spin-dropping .reel-column .symbol-cell:nth-child(2) { animation-delay: 115ms; }
-.is-spin-dropping .reel-column .symbol-cell:nth-child(3) { animation-delay: 230ms; }
-.is-spin-dropping .reel-column .symbol-cell:nth-child(4) { animation-delay: 345ms; }
-.is-spin-dropping .reel-column .symbol-cell:nth-child(5) { animation-delay: 460ms; }
-.is-spin-dropping .reel-column .symbol-cell:nth-child(6) { animation-delay: 575ms; }
-@keyframes openingRowFall {
-  0% { transform: translate3d(0,-145%,0); opacity: .15; filter: blur(2px) brightness(1.5); }
-  72% { transform: translate3d(0,4%,0); opacity: 1; filter: blur(0) brightness(1.18); }
-  88% { transform: translate3d(0,-1.5%,0); }
-  100% { transform: translate3d(0,0,0); opacity: 1; filter: blur(0) brightness(1); }
+.is-spin-dropping .reel-column .symbol-cell > .symbol-art,
+.is-spin-dropping .reel-column .symbol-cell > .symbol-name,
+.is-spin-dropping .reel-column .symbol-cell > .wild-tag,
+.is-spin-dropping .reel-column .symbol-cell > .wild-mult-badge {
+  animation: openingSymbolFall 720ms cubic-bezier(.18,.72,.2,1) both;
+}
+.is-spin-dropping .reel-column .symbol-cell:nth-child(1) > * { animation-delay: 0ms; }
+.is-spin-dropping .reel-column .symbol-cell:nth-child(2) > * { animation-delay: 190ms; }
+.is-spin-dropping .reel-column .symbol-cell:nth-child(3) > * { animation-delay: 380ms; }
+.is-spin-dropping .reel-column .symbol-cell:nth-child(4) > * { animation-delay: 570ms; }
+.is-spin-dropping .reel-column .symbol-cell:nth-child(5) > * { animation-delay: 760ms; }
+.is-spin-dropping .reel-column .symbol-cell:nth-child(6) > * { animation-delay: 950ms; }
+@keyframes openingSymbolFall {
+  0% { transform: translate3d(0,-190%,0) scale(.94); opacity: 0; filter: blur(2px) brightness(1.5); }
+  72% { transform: translate3d(0,5%,0) scale(1.025); opacity: 1; filter: blur(0) brightness(1.2); }
+  88% { transform: translate3d(0,-1.5%,0) scale(.99); }
+  100% { transform: translate3d(0,0,0) scale(1); opacity: 1; filter: blur(0) brightness(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .is-spin-dropping .reel-column .symbol-cell {
+  .is-spin-dropping .reel-column .symbol-cell > * {
     animation-duration: 1ms !important; animation-delay: 0ms !important;
   }
 }

@@ -2677,3 +2677,6 @@ button { font: inherit; }
   .bonus-tile.is-unlocking .bonus-lock-content::before,
   .bonus-tile.is-unlocking .bonus-lock-content::after { animation-duration:1ms !important; }
 }
+
+/* Wild is a neutral substitute symbol: no multiplier badge is shown. */
+.wild-mult-badge { display:none !important; }

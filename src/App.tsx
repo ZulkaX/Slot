@@ -305,7 +305,6 @@ function App() {
                           : undefined}
                     >
                       <img className="symbol-art" src={`/assets/${ASSET_BY_ID[cell.id]}`} alt={symbol?.name ?? cell.id} draggable={false} />
-                      {isWild && <span className="wild-mult-badge">{cell.wildMultiplier}×</span>}
                     </div>
                   );
                 })}

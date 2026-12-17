@@ -10,9 +10,7 @@ const pickSymbol = (): GameSymbol => {
   let roll = Math.random() * totalWeight;
   for (const symbol of SYMBOLS) {
     roll -= symbol.weight;
-    if (roll <= 0) return symbol.id === "wild"
-      ? { id: "wild", wildMultiplier: 2 + Math.floor(Math.random() * 4), instanceId: ++nextCellInstanceId }
-      : { id: symbol.id, instanceId: ++nextCellInstanceId };
+    if (roll <= 0) return { id: symbol.id, instanceId: ++nextCellInstanceId };
   }
   return { id: "nine", instanceId: ++nextCellInstanceId };
 };
@@ -25,16 +23,14 @@ export function createGrid(): GameSymbol[][] {
 
 function countWaysAndMultiplier(grid: GameSymbol[][], symbol: SymbolId, reelCount: number) {
   let ways = 0;
-  let multiplierWays = 0;
-  const walk = (reel: number, runningMultiplier: number) => {
-    if (reel === reelCount) { ways += 1; multiplierWays += runningMultiplier; return; }
+  const walk = (reel: number) => {
+    if (reel === reelCount) { ways += 1; return; }
     for (const cell of grid[reel]) {
-      if (cell.id === symbol) walk(reel + 1, runningMultiplier);
-      else if (cell.id === "wild") walk(reel + 1, runningMultiplier * (cell.wildMultiplier ?? 2));
+      if (cell.id === symbol || cell.id === "wild") walk(reel + 1);
     }
   };
-  walk(0, 1);
-  return { ways, multiplierWays };
+  walk(0);
+  return { ways, multiplierWays: ways };
 }
 
 function evaluateWins(grid: GameSymbol[][], bet: number): Win[] {

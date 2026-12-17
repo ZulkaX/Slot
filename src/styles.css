@@ -2680,3 +2680,85 @@ button { font: inherit; }
 
 /* Wild is a neutral substitute symbol: no multiplier badge is shown. */
 .wild-mult-badge { display:none !important; }
+
+
+/* Larger, clearer rules and euro-denominated payout table. */
+.rules-modal {
+  width: min(760px, 100%);
+  max-height: 92vh;
+  padding: 28px 24px 18px;
+  overflow-y: auto;
+}
+.rules-modal .rules-heading h2 {
+  font-size: clamp(22px, 3vw, 29px);
+  letter-spacing: .045em;
+}
+.rules-modal .rules-heading p {
+  max-width: 650px;
+  margin: 8px auto 16px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.rules-modal .payout-grid { gap: 9px; }
+.rules-modal .payout-card {
+  padding: 9px 8px 10px;
+  border-radius: 11px;
+}
+.rules-modal .payout-card > img { width: 76px; height: 76px; }
+.rules-modal .payout-card > strong {
+  margin: 3px 0 8px;
+  font-size: 11px;
+  letter-spacing: .07em;
+}
+.rules-modal .payout-lines { gap: 6px 9px; }
+.rules-modal .payout-lines span {
+  align-items: baseline;
+  font-size: 11px;
+  gap: 5px;
+}
+.rules-modal .payout-lines b {
+  font-size: 9px;
+  letter-spacing: .02em;
+}
+.rules-modal .payout-lines em {
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rules-modal .rules-specials > div { padding: 9px 12px; gap: 11px; }
+.rules-modal .rules-specials img { width: 52px; height: 52px; }
+.rules-modal .rules-specials strong { font-size: 12px; }
+.rules-modal .rules-specials small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.rules-modal .modal-note {
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .rules-modal {
+    width: min(520px, 100%);
+    max-height: 94vh;
+    padding: 25px 12px 12px;
+  }
+  .rules-modal .rules-heading h2 { font-size: 19px; }
+  .rules-modal .rules-heading p { font-size: 12px; margin-bottom: 10px; }
+  .rules-modal .payout-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .rules-modal .payout-card { padding: 6px 4px 8px; }
+  .rules-modal .payout-card > img { width: 54px; height: 54px; }
+  .rules-modal .payout-card > strong { font-size: 9px; }
+  .rules-modal .payout-lines { grid-template-columns: 1fr; gap: 3px; }
+  .rules-modal .payout-lines span { font-size: 10px; }
+  .rules-modal .payout-lines b { font-size: 9px; }
+  .rules-modal .payout-lines em { font-size: 11px; }
+  .rules-modal .rules-specials { gap: 6px; }
+  .rules-modal .rules-specials > div { padding: 6px; gap: 5px; }
+  .rules-modal .rules-specials img { width: 36px; height: 36px; }
+  .rules-modal .rules-specials strong { font-size: 10px; }
+  .rules-modal .rules-specials small { font-size: 9px; }
+  .rules-modal .modal-note { font-size: 10px; }
+}

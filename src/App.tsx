@@ -336,12 +336,6 @@ function App() {
             <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Symbol values" title="Symbol values">
               <CircleHelp size={18} />
             </button>
-            <button className={`mode-button turbo-toggle ${turboMode ? "is-active" : ""}`} onClick={() => setTurboMode((value) => !value)} aria-pressed={turboMode} title="Speed up all game animations">
-              <Zap size={14} /> TURBO
-            </button>
-            <button className={`mode-button auto-toggle ${autoSpin ? "is-active" : ""}`} onClick={() => setAutoSpin((value) => !value)} disabled={bonusActive || balance < bet && !spinning} aria-pressed={autoSpin} title={autoSpin ? "Stop automatic spins" : "Start automatic spins"}>
-              <Repeat size={13} /> {autoSpin ? "STOP" : "AUTO"}
-            </button>
             <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Turn sound on" : "Turn sound off"}>
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
             </button>
@@ -395,6 +389,14 @@ function App() {
               <strong>{spinning ? "..." : ""}</strong>
             </span>
           </button>
+          <div className="side-spin-modes">
+            <button className={`mode-button turbo-toggle ${turboMode ? "is-active" : ""}`} onClick={() => setTurboMode((value) => !value)} aria-pressed={turboMode} title="Speed up all game animations">
+              <Zap size={14} /> TURBO
+            </button>
+            <button className={`mode-button auto-toggle ${autoSpin ? "is-active" : ""}`} onClick={() => setAutoSpin((value) => !value)} disabled={bonusActive || balance < bet && !spinning} aria-pressed={autoSpin} title={autoSpin ? "Stop automatic spins" : "Start automatic spins"}>
+              <Repeat size={13} /> {autoSpin ? "STOP" : "AUTO"}
+            </button>
+          </div>
           <button
             className="bonus-buy-button"
             onClick={buyBonus}

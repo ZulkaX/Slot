@@ -66,6 +66,16 @@ function App() {
     return 1;
   };
 
+  const buyBonus = () => {
+    const purchaseCost = Number((bet * 100).toFixed(2));
+    if (spinning || bonusActive || balance < purchaseCost) return;
+    setBalance((value) => Number((value - purchaseCost).toFixed(2)));
+    setLastWin(0);
+    setResult(null);
+    setWinHistory([]);
+    startBonus(bet);
+  };
+
   const runBonusWave = () => {
     if (bonusBusy || !bonusActive || bonusEnding) return;
     setBonusBusy(true);
@@ -272,6 +282,16 @@ function App() {
               <strong>{spinning ? "..." : "SPIN"}</strong>
             </span>
           </button>
+          <button
+            className="bonus-buy-button"
+            onClick={buyBonus}
+            disabled={spinning || bonusActive || balance < bet * 100}
+            title={`Buy the bonus for ${money(bet * 100)}`}
+          >
+            <span>BUY BONUS</span>
+            <strong>100× BET</strong>
+            <small>{money(bet * 100)}</small>
+          </button>
           <div className="bet-control side-bet">
             <span className="control-label">BET</span>
             <div className="bet-stepper">
@@ -348,7 +368,7 @@ function App() {
             </div>
             <div className="rules-specials">
               <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Substitutes for regular symbols · random multiplier 2×–5×</small></span></div>
-              <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Bonus symbol · bonus feature coming soon</small></span></div>
+              <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Triggers Crystal Multiplier Bonus with 3+ scatters</small></span></div>
             </div>
             <p className="modal-note">Payouts are bet multipliers. For example, 5× means five times your bet.</p>
           </section>

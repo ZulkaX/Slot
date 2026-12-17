@@ -106,7 +106,7 @@ function App() {
   };
 
   return (
-    <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.48), rgba(9,8,18,.88)), url("/assets/${BACKGROUND_ASSET}")` }}>
+    <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <header className="topbar">

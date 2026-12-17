@@ -312,3 +312,120 @@ button { font: inherit; }
   .wild-mult-badge { min-width: 27px; padding: 2px 4px; right: 2px; bottom: 2px; font-size: 11px; }
   .wild-tag { top: 2px; left: 2px; font-size: 5px; }
 }
+
+
+/* Compact, viewport-fitted layout and a lighter glass-like game surface */
+.app-shell {
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  padding: 0 clamp(10px, 2vw, 24px) 8px;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  flex: 0 0 54px;
+  height: 54px;
+}
+.hero {
+  flex: 0 0 auto;
+  padding: clamp(8px, 1.8vh, 18px) 0 clamp(8px, 1.5vh, 15px);
+}
+.hero h1 {
+  font-size: clamp(25px, 3.4vw, 38px);
+  margin: 4px 0;
+}
+.hero p { font-size: 10px; }
+.game-card {
+  width: min(850px, 100%);
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 10px 14px 8px;
+  background: rgba(18, 13, 29, .42);
+  border-color: rgba(213,177,255,.16);
+  box-shadow: 0 12px 40px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.07);
+  backdrop-filter: blur(5px);
+}
+.game-meta { padding-bottom: 7px; }
+.reels-wrap {
+  padding: 5px;
+  background: rgba(10,8,18,.10);
+  border-color: rgba(203,164,241,.20);
+  box-shadow: inset 0 0 14px rgba(0,0,0,.12);
+}
+.reels-grid { gap: clamp(3px, .55vw, 6px); }
+.reel-column {
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: clamp(2px, .4vw, 5px);
+}
+.symbol-cell { min-height: 0; }
+.result-strip { height: 28px; }
+.control-panel { padding: 7px 4px 8px; }
+.game-footer { padding-top: 7px; }
+.symbol-legend {
+  width: min(850px, 100%);
+  margin: 8px auto 0;
+}
+.legend-heading { margin-bottom: 5px; }
+.legend-list { gap: 4px; }
+.legend-item { min-height: 32px; padding: 4px 7px; }
+.legend-art { width: 24px; height: 24px; }
+.page-footer { display: none; }
+
+/* Fit the complete game on common laptop and desktop viewports. */
+@media (min-width: 601px) {
+  .game-card { flex: 0 1 auto; }
+  .reels-wrap { height: clamp(290px, calc(100svh - 345px), 510px); }
+  .reels-grid, .reel-column { height: 100%; }
+}
+@media (max-height: 760px) {
+  .hero { padding: 5px 0 8px; }
+  .hero h1 { font-size: 27px; margin: 2px 0; }
+  .hero p, .hero .eyebrow { display: none; }
+  .game-card { padding: 7px 10px 6px; }
+  .game-meta { padding-bottom: 4px; }
+  .reels-wrap { height: clamp(260px, calc(100svh - 300px), 410px); }
+  .result-strip { height: 24px; }
+  .control-panel { padding: 5px 3px; }
+  .symbol-legend { margin-top: 4px; }
+  .legend-heading { display: none; }
+  .legend-item { min-height: 27px; padding: 2px 5px; }
+  .legend-art { width: 20px; height: 20px; }
+}
+@media (max-width: 600px) {
+  .app-shell {
+    height: 100svh;
+    min-height: 0;
+    padding: 0 8px 6px;
+    overflow-y: auto;
+  }
+  .topbar { flex-basis: 48px; height: 48px; }
+  .hero { padding: 8px 0 10px; }
+  .hero h1 { font-size: clamp(23px, 7vw, 31px); }
+  .hero p { display: none; }
+  .game-card {
+    flex: 0 0 auto;
+    padding: 8px 7px 6px;
+    background: rgba(18,13,29,.38);
+  }
+  .reels-wrap {
+    height: min(54svh, 430px);
+    min-height: 280px;
+    padding: 4px;
+    background: rgba(10,8,18,.08);
+  }
+  .reels-grid, .reel-column { height: 100%; }
+  .reel-column { grid-template-rows: repeat(6, minmax(0,1fr)); }
+  .symbol-cell { min-height: 0; }
+  .result-strip { height: 26px; }
+  .control-panel { padding: 6px 1px; }
+  .symbol-legend { margin: 7px auto 12px; }
+  .legend-heading { display: none; }
+}
+@media (max-height: 650px) and (max-width: 600px) {
+  .hero { padding: 3px 0 5px; }
+  .hero .eyebrow { display: none; }
+  .hero h1 { font-size: 22px; margin: 0; }
+  .reels-wrap { height: 48svh; min-height: 220px; }
+  .symbol-legend { display: none; }
+}

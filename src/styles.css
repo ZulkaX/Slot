@@ -997,3 +997,52 @@ button { font: inherit; }
   .board-layout > .reels-wrap { height: 48svh; min-height: 220px; }
   .side-controls { width: 120px; }
 }
+
+
+/* Correct desktop composition: reels on the left, compact control pod at bottom-right beside them. */
+.board-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 174px !important;
+  grid-template-rows: auto;
+  align-items: end !important;
+  gap: 14px !important;
+}
+.board-layout > .reels-wrap {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  height: min(67svh, 650px) !important;
+  min-height: 540px !important;
+  align-self: stretch !important;
+}
+.board-layout > .side-controls {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto;
+  align-self: end !important;
+  justify-self: stretch;
+  margin: 0 0 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.board-layout > .side-controls .side-balance { padding-bottom: 7px; }
+.board-layout > .side-controls .side-spin { height: 62px; flex-basis: 62px; }
+.board-layout > .side-controls .side-bet { gap: 4px; }
+.board-layout > .side-controls .reset-balance { margin-top: 0; }
+@media (max-width: 760px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 145px !important; gap: 9px !important; }
+  .board-layout > .reels-wrap { height: min(63svh,570px) !important; min-height: 450px !important; }
+}
+@media (max-width: 600px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 118px !important; gap: 6px !important; }
+  .board-layout > .reels-wrap { height: min(66svh,500px) !important; min-height: 360px !important; }
+  .board-layout > .side-controls { padding: 8px 9px; }
+}
+@media (max-width: 420px) {
+  .board-layout { grid-template-columns: minmax(0,1fr) 104px !important; gap: 4px !important; }
+  .board-layout > .reels-wrap { height: 48svh !important; min-height: 220px !important; }
+}

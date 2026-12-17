@@ -2,6 +2,23 @@ import { useMemo, useState } from "react";
 import { AudioLines, CircleHelp, Coins, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } from "./game";
 
+const ASSET_BY_ID: Record<SymbolId, string> = {
+  crown: "01_amethyst_high.webp",
+  diamond: "02_sapphire_high.webp",
+  ruby: "03_ruby_high.webp",
+  sapphire: "04_emerald_high.webp",
+  amethyst: "05_citrine_high.webp",
+  ace: "06_blue_gem_low.webp",
+  king: "07_red_gem_low.webp",
+  queen: "08_green_gem_low.webp",
+  jack: "09_citrine_low.webp",
+  ten: "10_clear_quartz_low.webp",
+  nine: "11_amethyst_geode_low.webp",
+  wild: "Glowing Wild Purple Crystal Emblem.webp",
+};
+const SCATTER_ASSET = "Glowing Crystal Scatter Emblem.webp";
+const BACKGROUND_ASSET = "Mystic Crystal Cave Backdrop.webp";
+
 const money = (value: number) =>
   new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR" }).format(value);
 
@@ -49,7 +66,7 @@ function App() {
   };
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.48), rgba(9,8,18,.88)), url("/assets/${BACKGROUND_ASSET}")` }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <header className="topbar">
@@ -89,7 +106,7 @@ function App() {
                   const isWild = cell.id === "wild";
                   return (
                     <div className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${result?.wins.some((win) => win.symbol === cell.id) ? "win-cell" : ""}`} key={rowIndex}>
-                      <span className="symbol-glyph">{symbol?.glyph ?? "?"}</span>
+                      <img className="symbol-art" src={`/assets/${ASSET_BY_ID[cell.id]}`} alt={symbol?.name ?? cell.id} draggable={false} />
                       {isWild && <span className="wild-tag">WILD</span>}
                       {isWild && <span className="wild-mult">{cell.wildMultiplier}×</span>}
                       {!isWild && <span className="symbol-name">{symbol?.name}</span>}
@@ -146,11 +163,15 @@ function App() {
         <div className="legend-list">
           {SYMBOLS.map((symbol) => (
             <div className={`legend-item ${symbol.tier}`} key={symbol.id}>
-              <span className="legend-glyph">{symbol.glyph}</span>
+              <img className="legend-art" src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt="" loading="lazy" />
               <span>{symbol.name}</span>
               {symbol.tier === "wild" && <small>2×–5×</small>}
             </div>
           ))}
+          <div className="legend-item scatter-legend">
+            <img className="legend-art" src={`/assets/${SCATTER_ASSET}`} alt="" loading="lazy" />
+            <span>SCATTER</span>
+          </div>
         </div>
       </section>
 
@@ -161,7 +182,7 @@ function App() {
             <div className="eyebrow"><Sparkles size={13} /> MÄNGUINFO</div>
             <h2>Võidumehaanika</h2>
             <p>Võidud tekivad, kui sama sümbol või seda asendav Wild ilmub vähemalt kolmel järjestikusel rullil, alustades vasakult esimesest rullist. Iga sobiv positsioon loob täiendava võidutee.</p>
-            <p>Wild asendab kõiki tavalisi sümboleid ja kannab juhuslikku kordajat 2×, 3×, 4× või 5×. Wildide kordajad korrutatakse iga vastava võidutee puhul kokku.</p>
+            <p>Wild asendab kõiki tavalisi sümboleid ja kannab juhuslikku kordajat 2×, 3×, 4× või 5×. Wildide kordajad korrutatakse iga vastava võidutee puhul kokku. SCATTER on eraldi boonusmärk.</p>
             <p className="modal-note">Tegemist on mängitava demoga. Väljamaksetabel ja sümbolite kaalud on prototüübi algseaded ning neid saab hiljem muuta.</p>
           </section>
         </div>

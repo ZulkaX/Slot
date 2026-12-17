@@ -447,9 +447,22 @@ function App() {
                         key={index}
                         style={{ "--bonus-delay": "0ms" } as CSSProperties}
                       >
-                        {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
-                        {value === null && bonusRollingCells[index] !== undefined && (
-                          <img className="bonus-roll-art" src={`/assets/${BONUS_MULTIPLIER_ASSETS[bonusRollingCells[index]]}`} alt="" aria-hidden="true" />
+                        {locked ? (
+                          <div className="bonus-lock-content" aria-label={`Unlock row with ${row === 4 ? 6 : 12} collected multipliers`}>
+                            <span className="bonus-lock-icon" aria-hidden="true">🔒</span>
+                            {column === 0 && (
+                              <span className="bonus-lock-progress">
+                                {Math.max(0, (row === 4 ? 6 : 12) - bonusBoard.filter((item) => item !== null).length)} MORE
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <>
+                            {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
+                            {value === null && bonusRollingCells[index] !== undefined && (
+                              <img className="bonus-roll-art" src={`/assets/${BONUS_MULTIPLIER_ASSETS[bonusRollingCells[index]]}`} alt="" aria-hidden="true" />
+                            )}
+                          </>
                         )}
                       </div>
                     );

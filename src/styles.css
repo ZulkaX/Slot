@@ -2520,3 +2520,43 @@ button { font: inherit; }
   .bonus-current-hit { padding:9px 5px; margin:8px 0; }
   .bonus-current-hit strong { font-size:26px; }
 }
+
+/* Locked bonus rows clearly show the lock and remaining multiplier count. */
+.bonus-tile.is-locked {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  opacity:.72;
+  border-style:solid;
+  border-color:rgba(173,146,207,.2);
+  background:linear-gradient(145deg,rgba(23,18,42,.72),rgba(8,9,24,.82)) !important;
+  box-shadow:inset 0 0 18px rgba(0,0,0,.24);
+}
+.bonus-lock-content {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:100%;
+  height:100%;
+  color:rgba(220,204,242,.62);
+}
+.bonus-lock-icon {
+  font-size:clamp(17px,2.1vw,27px);
+  line-height:1;
+  filter:grayscale(.45);
+  opacity:.75;
+}
+.bonus-lock-progress {
+  color:#e7d2ff;
+  font:800 clamp(7px,.75vw,10px) 'DM Mono',monospace;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  text-shadow:0 0 9px rgba(192,139,255,.3);
+}
+@media(max-width:760px) {
+  .bonus-lock-icon { font-size:18px; }
+  .bonus-lock-progress { font-size:7px; letter-spacing:0; }
+}

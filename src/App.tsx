@@ -27,6 +27,7 @@ function App() {
   const [cascadeCount, setCascadeCount] = useState(0);
   const [tumblePhase, setTumblePhase] = useState<"idle" | "spin-drop" | "win" | "clear" | "drop">("idle");
   const [winningCellIds, setWinningCellIds] = useState<Set<number>>(new Set());
+  const [activeWinBadges, setActiveWinBadges] = useState<Array<{ cellId: number; symbol: SymbolId; payout: number; ways: number }>>([]);
   const [dropOffsets, setDropOffsets] = useState<Record<number, number>>({});
   const [muted, setMuted] = useState(true);
   const [showPaytable, setShowPaytable] = useState(false);
@@ -42,6 +43,7 @@ function App() {
     setBalance((value) => Number((value - bet).toFixed(2)));
     setLastWin(0);
     setWinHistory([]);
+    setActiveWinBadges([]);
     setCascadeCount(0);
     setTumblePhase("idle");
     setResult(null);
@@ -62,8 +64,18 @@ function App() {
         )) winningIds.add(cell.instanceId);
       }));
 
+      const badges = cascade.wins.flatMap((win) => {
+        for (let col = 0; col < win.reels; col += 1) {
+          const anchor = cascade.grid[col].find((cell) => cell.id === win.symbol && cell.instanceId !== undefined);
+          if (anchor?.instanceId !== undefined) {
+            return [{ cellId: anchor.instanceId, symbol: win.symbol, payout: win.payout, ways: win.ways }];
+          }
+        }
+        return [];
+      });
       setDropOffsets({});
       setWinningCellIds(winningIds);
+      setActiveWinBadges(badges);
       setGrid(cascade.grid);
       setResult({ ...cascade, cascades: next.cascades });
       setWinHistory((history) => [...history, ...cascade.wins.map((win) => ({ symbol: win.symbol, payout: win.payout, reels: win.reels, ways: win.ways }))]);
@@ -71,6 +83,7 @@ function App() {
       setTumblePhase("win");
       await wait(1050);
 
+      setActiveWinBadges([]);
       setTumblePhase("clear");
       setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));
       setBalance((value) => Number((value + cascade.totalWin).toFixed(2)));
@@ -98,6 +111,7 @@ function App() {
     }
     setTumblePhase("idle");
     setWinningCellIds(new Set());
+    setActiveWinBadges([]);
     setDropOffsets({});
     setGrid(next.grid);
     setResult(next);
@@ -139,6 +153,12 @@ function App() {
                     >
                       <img className="symbol-art" src={`/assets/${ASSET_BY_ID[cell.id]}`} alt={symbol?.name ?? cell.id} draggable={false} />
                       {isWild && <span className="wild-mult-badge">{cell.wildMultiplier}×</span>}
+                      {cell.instanceId !== undefined && activeWinBadges.filter((badge) => badge.cellId === cell.instanceId).map((badge) => (
+                        <div className="win-hit-badge" key={badge.symbol}>
+                          <strong>{money(badge.payout)}</strong>
+                          <small>{badge.ways} WAYS</small>
+                        </div>
+                      ))}
                     </div>
                   );
                 })}

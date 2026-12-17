@@ -2446,3 +2446,15 @@ button { font: inherit; }
     animation-duration:1ms !important; animation-iteration-count:1 !important;
   }
 }
+
+/* The final bonus amount counts smoothly from zero once the result screen appears. */
+.bonus-final-amount {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-width: 4.8ch;
+  animation: bonusWinAmountReveal 650ms cubic-bezier(.16,.84,.24,1) both;
+}
+@keyframes bonusWinAmountReveal {
+  from { opacity: .35; transform: translateY(12px) scale(.94); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}

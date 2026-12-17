@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AudioLines, CircleHelp, Coins, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } from "./game";
 import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET, BONUS_BACKGROUND_ASSET, BONUS_MULTIPLIER_ASSETS } from "./visuals/assets";
@@ -35,6 +35,7 @@ function App() {
   const [bonusIntro, setBonusIntro] = useState(false);
   const [bonusPurchaseConfirm, setBonusPurchaseConfirm] = useState(false);
   const [bonusFinalWin, setBonusFinalWin] = useState(0);
+  const [bonusDisplayedWin, setBonusDisplayedWin] = useState(0);
   const [bonusBusy, setBonusBusy] = useState(false);
   const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(36).fill(null));
   const [bonusRows, setBonusRows] = useState(4);
@@ -51,6 +52,21 @@ function App() {
     [],
   );
 
+  useEffect(() => {
+    if (!bonusEnding) return;
+    const duration = bonusMaxWin ? 3200 : 2400;
+    const start = performance.now();
+    let frame = 0;
+    const animate = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      setBonusDisplayedWin(Number((bonusFinalWin * eased).toFixed(2)));
+      if (progress < 1) frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [bonusEnding, bonusFinalWin, bonusMaxWin]);
+
   const startBonus = (triggerBet: number) => {
     setBonusBoard(Array(36).fill(null));
     setBonusRows(4);
@@ -58,6 +74,7 @@ function App() {
     setBonusWave(0);
     setBonusTotal(0);
     setBonusFinalWin(0);
+    setBonusDisplayedWin(0);
     setBonusBet(triggerBet);
     setBonusEnding(false);
     setBonusMaxWin(false);
@@ -172,13 +189,14 @@ function App() {
     setBonusLives(nextLives);
     if (ended) {
       const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
-      setBonusMaxWin(fullBoard);
-      setBonusEnding(true);
-      await wait(fullBoard ? 2600 : 1900);
-      setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
       const finalWin = Number((bonusBet * payoutMultiplier).toFixed(2));
-      setLastWin(finalWin);
+      setBonusMaxWin(fullBoard);
+      setBonusDisplayedWin(0);
       setBonusFinalWin(finalWin);
+      setBalance((value) => Number((value + finalWin).toFixed(2)));
+      setLastWin(finalWin);
+      setBonusEnding(true);
+      await wait(fullBoard ? 3400 : 2800);
     }
     setBonusRollingCells({});
     setBonusBusy(false);
@@ -478,7 +496,7 @@ function App() {
                   <div className="bonus-intro-kicker"><Sparkles size={16} /> CRYSTAL KINGDOM</div>
                   <h2>{bonusMaxWin ? "CRYSTAL KINGDOM JACKPOT!" : "BONUS COMPLETE"}</h2>
                   <p>{bonusMaxWin ? "MAXIMUM WIN UNLOCKED" : "YOUR TOTAL WIN"}</p>
-                  <strong className="bonus-final-amount">{money(bonusFinalWin)}</strong>
+                  <strong className="bonus-final-amount">{money(bonusDisplayedWin)}</strong>
                   <span className="bonus-final-multiplier">{bonusMaxWin ? "5000× MAX WIN" : String(Math.min(5000, bonusTotal)) + "× MULTIPLIER"}</span>
                   <button className="bonus-start-button" onClick={() => {
                     setBonusExiting(true);

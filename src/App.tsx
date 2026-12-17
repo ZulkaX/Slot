@@ -42,6 +42,7 @@ function App() {
   const [bonusLives, setBonusLives] = useState(3);
   const [bonusWave, setBonusWave] = useState(0);
   const [bonusTotal, setBonusTotal] = useState(0);
+  const [bonusLastHit, setBonusLastHit] = useState(0);
   const [bonusBet, setBonusBet] = useState(0);
   const [bonusEnding, setBonusEnding] = useState(false);
   const [bonusMaxWin, setBonusMaxWin] = useState(false);
@@ -73,6 +74,7 @@ function App() {
     setBonusLives(3);
     setBonusWave(0);
     setBonusTotal(0);
+    setBonusLastHit(0);
     setBonusFinalWin(0);
     setBonusDisplayedWin(0);
     setBonusBet(triggerBet);
@@ -115,6 +117,7 @@ function App() {
   const runBonusWave = async () => {
     if (bonusBusy || !bonusActive || bonusEnding) return;
     setBonusBusy(true);
+    setBonusLastHit(0);
 
     const nextBoard = [...bonusBoard];
     // The board always stays 6 columns wide. It starts with 4 active rows;
@@ -180,6 +183,8 @@ function App() {
       }
     }
 
+    const hitMultiplier = nextBoard.reduce<number>((sum, value, index) => sum + (bonusBoard[index] === null ? (value ?? 0) : 0), 0);
+    if (hits > 0) setBonusLastHit(hitMultiplier);
     const nextTotal = nextBoard.reduce<number>((sum, value) => sum + (value ?? 0), 0);
     const nextLives = hits > 0 ? 3 : bonusLives - 1;
     const fullBoard = nextRows === 6 && nextBoard.every((value) => value !== null);
@@ -439,6 +444,7 @@ function App() {
               </section>
             ) : (
             <section className="game-card bonus-game-card">
+              <div className="bonus-max-prompt"><span>CRYSTAL CHALLENGE</span><strong>FILL THE ENTIRE BOARD</strong><em>UNLOCK ALL 6 ROWS TO WIN 5000×</em></div>
               <div className="board-layout bonus-board-layout">
                 <div className="bonus-board" aria-label={`${bonusRows} active rows out of 6, 6 columns`}>
                   {Array.from({ length: 36 }, (_, index) => {
@@ -467,10 +473,8 @@ function App() {
                   <div className="result-strip side-result bonus-lives">
                     <span>RESPINS LEFT</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong>
                   </div>
-                  <div className="bonus-stats">
-                    <div><small>COLLECTED MULTIPLIER</small><strong>{bonusTotal}×</strong></div>
-                    <div><small>BONUS WIN</small><strong>{money(Math.min(5000, bonusTotal) * bonusBet)}</strong></div>
-                    <div className="bonus-max"><small>MAX WIN</small><strong>5000×</strong></div>
+                  <div className="bonus-stats bonus-current-hit">
+                    <div><small>{bonusLastHit > 0 ? "LATEST HIT" : "WAITING FOR HIT"}</small><strong>{bonusLastHit > 0 ? `${bonusLastHit}×` : "—"}</strong></div>
                   </div>
                   <div className="balance-box side-balance">
                     <span className="control-label"><Coins size={13} /> BALANCE</span>

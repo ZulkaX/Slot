@@ -2458,3 +2458,65 @@ button { font: inherit; }
   from { opacity: .35; transform: translateY(12px) scale(.94); filter: blur(5px); }
   to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
+
+/* During the bonus, show only the latest landed multiplier, never a cash estimate. */
+.bonus-current-hit {
+  display:block;
+  margin:12px 0;
+  padding:13px 10px;
+  text-align:center;
+}
+.bonus-current-hit > div {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  min-height:54px;
+}
+.bonus-current-hit small {
+  color:rgba(222,203,246,.8);
+  font-size:9px;
+  letter-spacing:.15em;
+}
+.bonus-current-hit strong {
+  color:#ffe3a2;
+  font:800 30px Georgia,serif;
+  text-shadow:0 0 16px rgba(255,199,112,.35);
+  font-variant-numeric:tabular-nums;
+}
+.bonus-max-prompt {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:9px 12px 12px;
+  text-align:center;
+  border-bottom:1px solid rgba(232,198,255,.2);
+  background:linear-gradient(90deg,transparent,rgba(37,22,57,.48),transparent);
+}
+.bonus-max-prompt span {
+  color:#d7baff;
+  font:700 8px 'DM Mono',monospace;
+  letter-spacing:.25em;
+}
+.bonus-max-prompt strong {
+  color:#ffe5ad;
+  font:800 clamp(15px,2vw,22px) Georgia,serif;
+  letter-spacing:.1em;
+  text-shadow:0 0 16px rgba(255,207,130,.26);
+}
+.bonus-max-prompt em {
+  color:#d8c8e9;
+  font:normal 9px 'DM Mono',monospace;
+  letter-spacing:.12em;
+}
+.bonus-game-card .bonus-board-layout { margin-top:0; }
+@media(max-width:760px) {
+  .bonus-max-prompt { padding:7px 5px 9px; gap:3px; }
+  .bonus-max-prompt strong { font-size:14px; }
+  .bonus-max-prompt em { font-size:7px; letter-spacing:.04em; }
+  .bonus-current-hit { padding:9px 5px; margin:8px 0; }
+  .bonus-current-hit strong { font-size:26px; }
+}

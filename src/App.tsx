@@ -536,7 +536,7 @@ function App() {
             <div className="rules-heading">
               <div className="eyebrow"><Sparkles size={13} /> MYSTIC CRYSTALS</div>
               <h2>GAME RULES & PAYOUTS</h2>
-              <p>Wins pay from left to right across 4, 5 or 6 consecutive reels. Matching symbols and WILDs can form multiple ways.</p>
+              <p>Wins pay from left to right across 4, 5 or 6 consecutive reels. Matching symbols and WILDs can form multiple ways. Amounts shown are in euros at your current bet, per winning way.</p>
             </div>
             <div className="paytable-scroll">
               <div className="payout-grid">
@@ -548,7 +548,7 @@ function App() {
                       <strong>{symbol.name}</strong>
                       <div className="payout-lines">
                         {[6, 5, 4].map((count) => (
-                          <span key={count}><b>{count}×</b><em>{values?.[count] !== undefined ? `${values[count].toFixed(2)}×` : "—"}</em></span>
+                          <span key={count}><b>{count} REELS</b><em>{values?.[count] !== undefined ? money(bet * values[count]) : "—"}</em></span>
                         ))}
                       </div>
                     </article>
@@ -560,7 +560,7 @@ function App() {
               <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Substitutes for regular symbols and can help form winning ways.</small></span></div>
               <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Triggers Crystal Multiplier Bonus with 3+ scatters</small></span></div>
             </div>
-            <p className="modal-note">Payouts are bet multipliers. For example, 5× means five times your bet.</p>
+            <p className="modal-note">Payouts are shown in euros for your current bet. Multiple matching ways can increase the total win.</p>
           </section>
         </div>
       )}

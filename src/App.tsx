@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { AudioLines, CircleHelp, Coins, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, CircleHelp, Coins, Repeat, Sparkles, Volume2, VolumeX, Zap } from "lucide-react";
 import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } from "./game";
 import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET, BONUS_BACKGROUND_ASSET, BONUS_MULTIPLIER_ASSETS } from "./visuals/assets";
 import { GAME_SETTINGS } from "./config/gameConfig";
@@ -29,6 +29,8 @@ function App() {
   const [winningCellIds, setWinningCellIds] = useState<Set<number>>(new Set());
   const [dropOffsets, setDropOffsets] = useState<Record<number, number>>({});
   const [muted, setMuted] = useState(true);
+  const [turboMode, setTurboMode] = useState(false);
+  const [autoSpin, setAutoSpin] = useState(false);
   const [showPaytable, setShowPaytable] = useState(false);
   const [bonusActive, setBonusActive] = useState(false);
   const [bonusExiting, setBonusExiting] = useState(false);
@@ -140,7 +142,7 @@ function App() {
     setBonusWave((value) => value + 1);
     setBonusRollingCells(rolling);
     for (let tick = 0; tick < 14; tick += 1) {
-      await wait(165);
+      await wait(turboMode ? 58 : 165);
       const nextRolling: Record<number, number> = {};
       emptyCells.forEach((index) => {
         if (nextBoard[index] === null || rolling[index] !== undefined) {
@@ -162,13 +164,13 @@ function App() {
       if (nextBoard[index] !== null) {
         revealedBoard[index] = nextBoard[index];
         setBonusBoard([...revealedBoard]);
-        await wait(285);
+        await wait(turboMode ? 100 : 285);
       } else {
-        await wait(105);
+        await wait(turboMode ? 38 : 105);
       }
     }
     setBonusRollingCells({});
-    if (hits > 0) await wait(700);
+    if (hits > 0) await wait(turboMode ? 245 : 700);
 
     // Every six landed multipliers unlock one additional row:
     // 6 collected symbols unlock row 5; 12 unlock row 6.
@@ -177,7 +179,7 @@ function App() {
     if (nextRows > bonusRows) {
       setBonusUnlockingRow(bonusRows);
       setBonusRows(nextRows);
-      await wait(1050);
+      await wait(turboMode ? 368 : 1050);
       setBonusUnlockingRow(null);
     }
 
@@ -197,7 +199,7 @@ function App() {
       setBalance((value) => Number((value + finalWin).toFixed(2)));
       setLastWin(finalWin);
       setBonusEnding(true);
-      await wait(fullBoard ? 3400 : 2800);
+      await wait(turboMode ? (fullBoard ? 1190 : 980) : (fullBoard ? 3400 : 2800));
     }
     setBonusRollingCells({});
     setBonusBusy(false);
@@ -218,7 +220,7 @@ function App() {
     const scatterCount = openingGrid.flat().filter((cell) => cell.id === "scatter").length;
     setGrid(openingGrid);
     setTumblePhase("spin-drop");
-    await wait(1900);
+    await wait(turboMode ? 665 : 1900);
 
     for (let index = 0; index < next.cascades.length; index += 1) {
       const cascade = next.cascades[index];
@@ -242,7 +244,7 @@ function App() {
       setTumblePhase("clear");
       setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));
       setBalance((value) => Number((value + cascade.totalWin).toFixed(2)));
-      await wait(520);
+      await wait(turboMode ? 182 : 520);
 
       const previousPositions = new Map<number, { col: number; row: number }>();
       cascade.grid.forEach((column, col) => column.forEach((cell, row) => {
@@ -260,7 +262,7 @@ function App() {
       setDropOffsets(offsets);
       setGrid(nextGrid);
       setTumblePhase("drop");
-      await wait(1250);
+      await wait(turboMode ? 438 : 1250);
       setTumblePhase("idle");
       setDropOffsets({});
     }
@@ -270,8 +272,21 @@ function App() {
     setGrid(next.grid);
     setResult(next);
     setSpinning(false);
-    if (scatterCount >= 3) startBonus(bet, next.totalWin);
+    if (scatterCount >= 3) {
+      setAutoSpin(false);
+      startBonus(bet, next.totalWin);
+    }
   };
+
+  useEffect(() => {
+    if (!autoSpin || spinning || bonusActive) return;
+    if (balance < bet) {
+      setAutoSpin(false);
+      return;
+    }
+    const timer = window.setTimeout(() => { void runSpin(); }, turboMode ? 180 : 500);
+    return () => window.clearTimeout(timer);
+  }, [autoSpin, spinning, bonusActive, balance, bet, turboMode]);
 
   const adjustBet = (direction: -1 | 1) => {
     const next = Math.min(GAME_SETTINGS.maxBet, Math.max(GAME_SETTINGS.minBet, Number((bet + direction * GAME_SETTINGS.betStep).toFixed(2))));
@@ -279,7 +294,7 @@ function App() {
   };
 
   return (
-    <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
+    <main className={`app-shell ${turboMode ? "turbo-mode" : ""}`} style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <section className="game-heading" aria-label="Game title">
@@ -320,6 +335,12 @@ function App() {
           <div className="side-topbar">
             <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Symbol values" title="Symbol values">
               <CircleHelp size={18} />
+            </button>
+            <button className={`mode-button turbo-toggle ${turboMode ? "is-active" : ""}`} onClick={() => setTurboMode((value) => !value)} aria-pressed={turboMode} title="Speed up all game animations">
+              <Zap size={14} /> TURBO
+            </button>
+            <button className={`mode-button auto-toggle ${autoSpin ? "is-active" : ""}`} onClick={() => setAutoSpin((value) => !value)} disabled={bonusActive || balance < bet && !spinning} aria-pressed={autoSpin} title={autoSpin ? "Stop automatic spins" : "Start automatic spins"}>
+              <Repeat size={13} /> {autoSpin ? "STOP" : "AUTO"}
             </button>
             <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Turn sound on" : "Turn sound off"}>
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}

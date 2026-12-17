@@ -2948,3 +2948,62 @@ button { font: inherit; }
 .side-controls > .bonus-buy-button { order: 6; }
 .side-controls > .side-bet { order: 7; }
 .side-controls > .reset-balance { order: 8; }
+
+
+/* Subtle ambient crystal glimmers behind the game; decorative only. */
+.app-shell {
+  isolation: isolate;
+  background-attachment: fixed;
+}
+.app-shell::before,
+.app-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .42;
+  background-repeat: no-repeat;
+}
+.app-shell::before {
+  background-image:
+    radial-gradient(circle, rgba(255,230,174,.9) 0 1px, rgba(255,214,145,.24) 2px, transparent 5px),
+    radial-gradient(circle, rgba(201,165,255,.85) 0 1px, rgba(177,130,255,.2) 2px, transparent 5px),
+    radial-gradient(circle, rgba(255,235,195,.8) 0 1px, transparent 4px),
+    radial-gradient(circle, rgba(177,213,255,.75) 0 1px, transparent 4px),
+    radial-gradient(circle, rgba(255,210,139,.75) 0 1px, transparent 4px);
+  background-size: 180px 220px, 230px 260px, 310px 280px, 260px 340px, 370px 300px;
+  background-position: 8% 18%, 88% 26%, 23% 78%, 76% 84%, 53% 48%;
+  animation: ambientSparkleDrift 24s ease-in-out infinite alternate;
+}
+.app-shell::after {
+  opacity: .22;
+  background-image:
+    radial-gradient(circle, rgba(255,236,190,.95) 0 1.2px, transparent 4px),
+    radial-gradient(circle, rgba(195,157,255,.9) 0 1px, transparent 4px),
+    radial-gradient(circle, rgba(255,218,155,.85) 0 1px, transparent 4px);
+  background-size: 290px 310px, 340px 270px, 410px 360px;
+  background-position: 42% 14%, 96% 65%, 12% 54%;
+  animation: ambientSparklePulse 7s ease-in-out infinite;
+}
+.ambient {
+  animation: ambientGlowFloat 22s ease-in-out infinite alternate;
+}
+.ambient-two { animation-delay: -11s; }
+@keyframes ambientSparkleDrift {
+  0% { opacity: .2; background-position: 8% 18%, 88% 26%, 23% 78%, 76% 84%, 53% 48%; }
+  50% { opacity: .48; }
+  100% { opacity: .26; background-position: 13% 22%, 83% 31%, 27% 73%, 71% 79%, 58% 53%; }
+}
+@keyframes ambientSparklePulse {
+  0%, 100% { opacity: .12; }
+  45% { opacity: .3; }
+  70% { opacity: .18; }
+}
+@keyframes ambientGlowFloat {
+  from { transform: translate3d(-10px, -8px, 0) scale(.96); }
+  to { transform: translate3d(22px, 16px, 0) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before, .app-shell::after, .ambient { animation: none !important; }
+}

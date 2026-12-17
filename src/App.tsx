@@ -31,6 +31,7 @@ function App() {
   const [muted, setMuted] = useState(true);
   const [showPaytable, setShowPaytable] = useState(false);
   const [bonusActive, setBonusActive] = useState(false);
+  const [bonusIntro, setBonusIntro] = useState(false);
   const [bonusBusy, setBonusBusy] = useState(false);
   const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(48).fill(null));
   const [bonusColumns, setBonusColumns] = useState(6);
@@ -55,8 +56,11 @@ function App() {
     setBonusBet(triggerBet);
     setBonusEnding(false);
     setBonusBusy(false);
+    setBonusIntro(true);
     setBonusActive(true);
   };
+
+  const beginBonus = () => setBonusIntro(false);
 
   const pickBonusMultiplier = () => {
     const values = [1, 2, 3, 5, 10, 25, 50, 100, 150, 250];
@@ -373,6 +377,27 @@ function App() {
               <div className="game-heading-kicker"><Sparkles size={14} /> CRYSTAL KINGDOM</div>
               <h1>CRYSTAL <span>MULTIPLIER BONUS</span></h1>
             </section>
+            {bonusIntro ? (
+              <section className="game-card bonus-game-card bonus-intro-card">
+                <div className="bonus-intro-content">
+                  <div className="bonus-intro-kicker"><Sparkles size={16} /> BONUS FEATURE UNLOCKED</div>
+                  <h2>CRYSTAL <span>MULTIPLIER BONUS</span></h2>
+                  <p className="bonus-intro-lead">HOLD YOUR CRYSTALS. BUILD YOUR MULTIPLIER.</p>
+                  <div className="bonus-intro-rules">
+                    <div><strong>3 RESPINS</strong><span>You start with three respins.</span></div>
+                    <div><strong>HOLD & COLLECT</strong><span>Every multiplier that lands locks in place and adds to your total.</span></div>
+                    <div><strong>RESET TO 3</strong><span>Any new multiplier restores all three respins. Three empty respins end the bonus.</span></div>
+                    <div><strong>EXPAND THE BOARD</strong><span>Fill a complete column to unlock an extra column, up to eight columns.</span></div>
+                    <div><strong>MAX WIN 5000×</strong><span>Your collected multiplier is multiplied by your triggering bet. Maximum payout is 5000×.</span></div>
+                  </div>
+                  <button className="bonus-start-button" onClick={beginBonus}>
+                    <span>START BONUS</span>
+                    <strong>LET'S PLAY</strong>
+                  </button>
+                  <p className="bonus-intro-footnote">GOOD LUCK — MAY THE CRYSTALS SHINE</p>
+                </div>
+              </section>
+            ) : (
             <section className="game-card bonus-game-card">
               <div className="board-layout bonus-board-layout">
                 <div className="bonus-board" aria-label={`6 rows by ${bonusColumns} columns multiplier board`}>
@@ -426,6 +451,7 @@ function App() {
                 </aside>
               </div>
             </section>
+            )}
           </div>
         </section>
       )}

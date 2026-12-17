@@ -2023,3 +2023,43 @@ button { font: inherit; }
 .bonus-tile.is-rolling {
   transition: box-shadow 150ms ease, border-color 150ms ease;
 }
+
+/* Bonus feature transition and intro use the same framed footprint as the base game. */
+.bonus-overlay { background-size: cover; animation: bonusSceneFadeIn 620ms cubic-bezier(.2,.7,.25,1) both; }
+.bonus-shell { width: min(1080px,100%); margin: auto; animation: bonusWindowEnter 760ms cubic-bezier(.16,.84,.24,1) both; }
+.bonus-game-card { width: 100% !important; max-width: 1080px !important; min-height: min(67svh,650px); display: grid; align-items: stretch; }
+.bonus-intro-card {
+  min-height: min(67svh,650px); padding: clamp(22px,4vw,48px) !important; place-items: center;
+  background: linear-gradient(145deg,rgba(15,11,31,.72),rgba(7,9,24,.78)) !important; backdrop-filter: blur(7px);
+}
+.bonus-intro-content { width: min(760px,100%); margin: auto; text-align: center; animation: bonusIntroReveal 850ms cubic-bezier(.16,.84,.24,1) both; }
+.bonus-intro-kicker { display:flex; align-items:center; justify-content:center; gap:9px; color:#e7c6ff; font:11px 'DM Mono',monospace; letter-spacing:.22em; }
+.bonus-intro-content h2 { margin:18px 0 10px; color:#fff0c8; font:900 clamp(30px,5vw,58px)/1.02 Georgia,serif; letter-spacing:.035em; text-shadow:0 0 24px rgba(196,106,255,.55),0 3px 0 rgba(0,0,0,.4); }
+.bonus-intro-content h2 span { color:#d7a4ff; }
+.bonus-intro-lead { margin:0 0 26px; color:#f5d89d; font:700 clamp(10px,1.3vw,13px) 'DM Mono',monospace; letter-spacing:.17em; }
+.bonus-intro-rules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 auto 26px; text-align:left; }
+.bonus-intro-rules > div { padding:13px 15px; border:1px solid rgba(218,180,255,.25); border-radius:10px; background:linear-gradient(145deg,rgba(49,31,73,.54),rgba(12,10,27,.56)); box-shadow:inset 0 1px rgba(255,255,255,.045); }
+.bonus-intro-rules > div:last-child { grid-column:1/-1; text-align:center; }
+.bonus-intro-rules strong { display:block; margin-bottom:5px; color:#ffe1a3; font:800 10px 'DM Mono',monospace; letter-spacing:.13em; }
+.bonus-intro-rules span { display:block; color:#e0d1ee; font-size:12px; line-height:1.45; }
+.bonus-start-button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:min(330px,100%); min-height:72px; margin:0 auto; border:1px solid rgba(255,230,174,.9); border-radius:11px; color:#27152e; background:linear-gradient(180deg,#ffe4a6,#c88a45 58%,#87502d); box-shadow:0 0 28px rgba(255,198,106,.32),inset 0 1px rgba(255,255,255,.65); cursor:pointer; transition:transform .2s ease,filter .2s ease,box-shadow .2s ease; }
+.bonus-start-button:hover { transform:translateY(-2px) scale(1.015); filter:brightness(1.08); box-shadow:0 0 38px rgba(255,198,106,.48),inset 0 1px rgba(255,255,255,.7); }
+.bonus-start-button span { font:800 9px 'DM Mono',monospace; letter-spacing:.2em; }
+.bonus-start-button strong { font:900 20px Georgia,serif; letter-spacing:.1em; }
+.bonus-intro-footnote { margin:18px 0 0; color:rgba(224,207,244,.58); font:8px 'DM Mono',monospace; letter-spacing:.2em; }
+@keyframes bonusSceneFadeIn { from { opacity:0; backdrop-filter:blur(0); } to { opacity:1; backdrop-filter:blur(3px); } }
+@keyframes bonusWindowEnter { from { opacity:0; transform:translateY(18px) scale(.965); filter:blur(5px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+@keyframes bonusIntroReveal { from { opacity:0; transform:translateY(16px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (max-width:650px) {
+  .bonus-intro-card { min-height:min(67svh,650px); padding:18px 12px !important; }
+  .bonus-intro-rules { gap:6px; margin-bottom:18px; }
+  .bonus-intro-rules > div { padding:9px 10px; }
+  .bonus-intro-rules span { font-size:10px; }
+}
+@media (max-width:420px) {
+  .bonus-intro-rules { grid-template-columns:1fr; }
+  .bonus-intro-rules > div:last-child { grid-column:auto; text-align:left; }
+  .bonus-intro-content h2 { font-size:27px; }
+  .bonus-intro-lead { margin-bottom:15px; }
+}
+@media (prefers-reduced-motion:reduce) { .bonus-overlay,.bonus-shell,.bonus-intro-content { animation-duration:1ms !important; } }

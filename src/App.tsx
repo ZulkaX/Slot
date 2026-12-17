@@ -47,7 +47,7 @@ function App() {
     const openingGrid = next.cascades[0]?.grid ?? next.grid;
     setGrid(openingGrid);
     setTumblePhase("spin-drop");
-    await wait(1300);
+    await wait(1900);
 
     for (let index = 0; index < next.cascades.length; index += 1) {
       const cascade = next.cascades[index];
@@ -149,7 +149,7 @@ function App() {
                       className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${cell.instanceId !== undefined && winningCellIds.has(cell.instanceId) ? "win-cell" : ""} ${cell.instanceId !== undefined && dropOffsets[cell.instanceId] !== undefined ? "drop-cell" : ""}`}
                       key={cell.instanceId ?? `initial-${colIndex}-${rowIndex}`}
                       style={tumblePhase === "spin-drop"
-                        ? ({ "--spin-delay": `${rowIndex * 170 + colIndex * 55}ms` } as CSSProperties)
+                        ? ({ "--spin-delay": `${rowIndex * 145 + colIndex * 35}ms` } as CSSProperties)
                         : cell.instanceId !== undefined && dropOffsets[cell.instanceId] !== undefined
                           ? ({ "--drop-rows": dropOffsets[cell.instanceId] } as CSSProperties)
                           : undefined}

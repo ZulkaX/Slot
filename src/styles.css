@@ -187,21 +187,41 @@ button { font: inherit; }
 }
 
 
-/* Initial spin: each tile falls in a diagonal wave across the board.
-   The tile itself fades in with its artwork, so empty purple placeholders never show. */
+/* Initial spin: a softer diagonal wave with gravity-like acceleration and a restrained landing bounce. */
 .is-spin-dropping .reel-column .symbol-cell {
-  animation: openingTileFall 680ms cubic-bezier(.18,.72,.2,1) both;
+  animation: openingTileFall 900ms cubic-bezier(.16,.76,.22,1) both;
   animation-delay: var(--spin-delay, 0ms);
+  will-change: transform, opacity, filter;
 }
 @keyframes openingTileFall {
-  0% { transform: translate3d(0,-190%,0) scale(.94); opacity: 0; filter: blur(2px) brightness(1.5); }
-  72% { transform: translate3d(0,5%,0) scale(1.025); opacity: 1; filter: blur(0) brightness(1.2); }
-  88% { transform: translate3d(0,-1.5%,0) scale(.99); }
-  100% { transform: translate3d(0,0,0) scale(1); opacity: 1; filter: blur(0) brightness(1); }
+  0% {
+    transform: translate3d(0,-165%,0) scale(.965);
+    opacity: 0;
+    filter: blur(1.5px) brightness(1.3);
+  }
+  18% {
+    opacity: .8;
+    filter: blur(.7px) brightness(1.12);
+  }
+  76% {
+    transform: translate3d(0,2.2%,0) scale(1.012);
+    opacity: 1;
+    filter: blur(0) brightness(1.08);
+  }
+  89% {
+    transform: translate3d(0,-.8%,0) scale(.998);
+  }
+  100% {
+    transform: translate3d(0,0,0) scale(1);
+    opacity: 1;
+    filter: blur(0) brightness(1);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .is-spin-dropping .reel-column .symbol-cell {
-    animation-duration: 1ms !important; animation-delay: 0ms !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    will-change: auto;
   }
 }
 

@@ -185,3 +185,43 @@ button { font: inherit; }
   .symbol-cell .symbol-name { font-size: 5px; }
   .legend-art { width: 25px; height: 25px; }
 }
+
+
+/* Smooth win -> clear -> tumble sequence */
+.symbol-cell { transform: translate3d(0,0,0); backface-visibility: hidden; will-change: transform, opacity, filter; }
+.is-winning .symbol-cell.win-cell { z-index: 2; animation: crystalWin 440ms cubic-bezier(.2,.8,.25,1) both; }
+.is-winning .symbol-cell.win-cell .symbol-art { animation: crystalShine 440ms ease-in-out both; }
+.is-winning .symbol-cell:not(.win-cell) { transition: filter 220ms ease, opacity 220ms ease; filter: saturate(.72) brightness(.78); }
+.is-tumbling .symbol-cell { animation: crystalDrop 500ms cubic-bezier(.18,.78,.22,1) both; }
+.is-tumbling .symbol-cell:nth-child(2n) { animation-delay: 24ms; }
+.is-tumbling .symbol-cell:nth-child(3n) { animation-delay: 48ms; }
+.is-tumbling .symbol-cell:nth-child(4n) { animation-delay: 72ms; }
+.is-tumbling .symbol-art { animation: crystalLand 500ms cubic-bezier(.18,.78,.22,1) both; }
+@keyframes crystalWin {
+  0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+  32% { transform: scale(1.09); opacity: 1; filter: brightness(1.8) saturate(1.35); box-shadow: 0 0 25px #ffe3a2, inset 0 0 22px #f5c66c70; }
+  68% { transform: scale(.94); opacity: .8; filter: brightness(1.45); }
+  100% { transform: scale(.12); opacity: 0; filter: brightness(2.2); }
+}
+@keyframes crystalShine {
+  0% { transform: scale(1); filter: brightness(1) drop-shadow(0 3px 7px rgba(0,0,0,.52)); }
+  35% { transform: scale(1.12); filter: brightness(1.9) drop-shadow(0 0 13px rgba(255,221,153,.95)); }
+  100% { transform: scale(.5); filter: brightness(1.6); opacity: 0; }
+}
+@keyframes crystalDrop {
+  0% { transform: translate3d(0,-125%,0) scale(.96); opacity: .35; filter: blur(3px) brightness(1.45); }
+  68% { transform: translate3d(0,5%,0) scale(1.015); opacity: 1; filter: blur(0) brightness(1.18); }
+  84% { transform: translate3d(0,-2%,0) scale(1); }
+  100% { transform: translate3d(0,0,0) scale(1); opacity: 1; filter: blur(0) brightness(1); }
+}
+@keyframes crystalLand {
+  0% { transform: translateY(-18%) scale(.92); }
+  72% { transform: translateY(2%) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-winning .symbol-cell.win-cell, .is-winning .symbol-cell.win-cell .symbol-art,
+  .is-tumbling .symbol-cell, .is-tumbling .symbol-art {
+    animation-duration: 1ms !important; animation-delay: 0ms !important;
+  }
+}

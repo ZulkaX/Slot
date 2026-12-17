@@ -16,13 +16,14 @@ const initialGrid: GameSymbol[][] = Array.from({ length: GAME_SETTINGS.columns }
 );
 
 function App() {
-  const [balance, setBalance] = useState(GAME_SETTINGS.startingBalance);
-  const [bet, setBet] = useState(GAME_SETTINGS.defaultBet);
+  const [balance, setBalance] = useState<number>(GAME_SETTINGS.startingBalance);
+  const [bet, setBet] = useState<number>(GAME_SETTINGS.defaultBet);
   const [grid, setGrid] = useState(initialGrid);
   const [lastWin, setLastWin] = useState(0);
   const [result, setResult] = useState<SpinResult | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [cascadeCount, setCascadeCount] = useState(0);
+  const [tumblePhase, setTumblePhase] = useState<"idle" | "win" | "drop">("idle");
   const [muted, setMuted] = useState(true);
   const [showPaytable, setShowPaytable] = useState(false);
 
@@ -37,6 +38,7 @@ function App() {
     setBalance((value) => Number((value - bet).toFixed(2)));
     setLastWin(0);
     setCascadeCount(0);
+    setTumblePhase("idle");
     setResult(null);
 
     await wait(GAME_SETTINGS.spinAnimationMs);
@@ -46,10 +48,16 @@ function App() {
       setGrid(cascade.grid);
       setResult({ ...cascade, cascades: next.cascades });
       setCascadeCount(index + 1);
+      setTumblePhase("win");
       setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));
       setBalance((value) => Number((value + cascade.totalWin).toFixed(2)));
-      await wait(560);
+      await wait(440);
+
+      setTumblePhase("drop");
+      setGrid(next.cascades[index + 1]?.grid ?? next.grid);
+      await wait(500);
     }
+    setTumblePhase("idle");
     setGrid(next.grid);
     setResult(next);
     setSpinning(false);
@@ -92,7 +100,7 @@ function App() {
           </div>
         </div>
 
-        <div className={`reels-wrap ${spinning ? "is-spinning" : ""}`}>
+        <div className={`reels-wrap ${spinning ? "is-spinning" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
           <div className="reels-grid">
             {grid.map((column, colIndex) => (
               <div className="reel-column" key={colIndex}>
@@ -100,7 +108,7 @@ function App() {
                   const symbol = symbolById.get(cell.id);
                   const isWild = cell.id === "wild";
                   return (
-                    <div className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${result?.wins.some((win) => win.symbol === cell.id) ? "win-cell" : ""}`} key={rowIndex}>
+                    <div className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${tumblePhase === "win" && result?.wins.some((win) => win.symbol === cell.id) ? "win-cell" : ""}`} key={`${cascadeCount}-${colIndex}-${rowIndex}`}>
                       <img className="symbol-art" src={`/assets/${ASSET_BY_ID[cell.id]}`} alt={symbol?.name ?? cell.id} draggable={false} />
                       {isWild && <span className="wild-tag">WILD</span>}
                       {isWild && <span className="wild-mult">{cell.wildMultiplier}×</span>}
@@ -116,7 +124,7 @@ function App() {
 
         <div className="result-strip" aria-live="polite">
           {spinning ? (
-            <><AudioLines size={16} className="pulse-icon" /> ÕNN PÖÖRLEB...</>
+            <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `KUKKUMINE ${cascadeCount} · ÕNN PÖÖRLEB...` : "ÕNN PÖÖRLEB..."}</>
           ) : lastWin > 0 ? (
             <><Sparkles size={16} /> VÕIT <strong>{money(lastWin)}</strong></>
           ) : result ? (

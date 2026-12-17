@@ -19,5 +19,5 @@ export const SYMBOLS: {
   { id: "ten", name: "Quartz", glyph: "10", tier: "low", weight: 12 },
   { id: "nine", name: "Amethyst Geode", glyph: "9", tier: "low", weight: 12 },
   { id: "wild", name: "WILD", glyph: "W", tier: "wild", weight: 0.1 },
-  { id: "scatter", name: "SCATTER", glyph: "✧", tier: "scatter", weight: 1.312 },
+  { id: "scatter", name: "SCATTER", glyph: "✧", tier: "scatter", weight: 0.534 },
 ];

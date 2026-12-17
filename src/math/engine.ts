@@ -21,31 +21,33 @@ export function createGrid(): GameSymbol[][] {
   );
 }
 
-function countWaysAndMultiplier(grid: GameSymbol[][], symbol: SymbolId, reelCount: number) {
-  let ways = 0;
-  const walk = (reel: number) => {
-    if (reel === reelCount) { ways += 1; return; }
-    for (const cell of grid[reel]) {
-      if (cell.id === symbol || cell.id === "wild") walk(reel + 1);
-    }
-  };
-  walk(0);
-  return { ways, multiplierWays: ways };
+function matchingCellsOnReel(reel: GameSymbol[], symbol: SymbolId): GameSymbol[] {
+  return reel.filter((cell) => cell.id === symbol || cell.id === "wild");
 }
 
 function evaluateWins(grid: GameSymbol[][], bet: number): Win[] {
   const wins: Win[] = [];
   for (const symbol of SYMBOLS.filter((item) => item.tier !== "wild" && item.tier !== "scatter")) {
-    let reels = 0;
-    for (let column = 0; column < GAME_SETTINGS.columns; column += 1) {
-      if (grid[column].some((cell) => cell.id === symbol.id || cell.id === "wild")) reels += 1;
-      else break;
+    // Count consecutive matching reels from the left. A reel matches when it
+    // contains the paying symbol or at least one WILD.
+    const matchingByReel: GameSymbol[][] = [];
+    for (let reelIndex = 0; reelIndex < GAME_SETTINGS.columns; reelIndex += 1) {
+      const matchingCells = matchingCellsOnReel(grid[reelIndex] ?? [], symbol.id);
+      if (matchingCells.length === 0) break;
+      matchingByReel.push(matchingCells);
     }
+
+    const reels = matchingByReel.length;
     if (reels < 4) continue;
     const pay = PAYTABLE[symbol.id]?.[reels] ?? 0;
     if (pay <= 0) continue;
-    const { ways, multiplierWays } = countWaysAndMultiplier(grid, symbol.id, reels);
-    if (ways > 0) wins.push({ symbol: symbol.id, reels, ways, multiplierWays, payout: bet * pay * multiplierWays });
+
+    // Every matching symbol (and WILD) on each consecutive reel creates
+    // another way. Multiplying the per-reel counts includes every combination.
+    const ways = matchingByReel.reduce((total, cells) => total * cells.length, 1);
+    if (ways > 0) {
+      wins.push({ symbol: symbol.id, reels, ways, multiplierWays: ways, payout: bet * pay * ways });
+    }
   }
   return wins;
 }

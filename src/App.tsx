@@ -42,7 +42,6 @@ function App() {
   const [bonusLives, setBonusLives] = useState(3);
   const [bonusWave, setBonusWave] = useState(0);
   const [bonusTotal, setBonusTotal] = useState(0);
-  const [bonusLastHit, setBonusLastHit] = useState(0);
   const [bonusBet, setBonusBet] = useState(0);
   const [bonusEnding, setBonusEnding] = useState(false);
   const [bonusMaxWin, setBonusMaxWin] = useState(false);
@@ -74,7 +73,6 @@ function App() {
     setBonusLives(3);
     setBonusWave(0);
     setBonusTotal(0);
-    setBonusLastHit(0);
     setBonusFinalWin(0);
     setBonusDisplayedWin(0);
     setBonusBet(triggerBet);
@@ -117,8 +115,6 @@ function App() {
   const runBonusWave = async () => {
     if (bonusBusy || !bonusActive || bonusEnding) return;
     setBonusBusy(true);
-    setBonusLastHit(0);
-
     const nextBoard = [...bonusBoard];
     // The board always stays 6 columns wide. It starts with 4 active rows;
     // a completely filled row unlocks the next one, up to all 6 rows.
@@ -170,21 +166,15 @@ function App() {
     setBonusRollingCells({});
     if (hits > 0) await wait(700);
 
-    // Filling the active bottom row unlocks one more row, up to six.
-    let nextRows = bonusRows;
-    if (nextRows < 6) {
-      const bottomRowFilled = Array.from({ length: 6 }, (_, column) =>
-        nextBoard[(nextRows - 1) * 6 + column] !== null,
-      ).every(Boolean);
-      if (bottomRowFilled) {
-        nextRows += 1;
-        setBonusRows(nextRows);
-        await wait(650);
-      }
+    // Every six landed multipliers unlock one additional row:
+    // 6 collected symbols unlock row 5; 12 unlock row 6.
+    const landedCount = nextBoard.filter((value) => value !== null).length;
+    const nextRows = Math.min(6, 4 + Math.floor(landedCount / 6));
+    if (nextRows > bonusRows) {
+      setBonusRows(nextRows);
+      await wait(850);
     }
 
-    const hitMultiplier = nextBoard.reduce<number>((sum, value, index) => sum + (bonusBoard[index] === null ? (value ?? 0) : 0), 0);
-    if (hits > 0) setBonusLastHit(hitMultiplier);
     const nextTotal = nextBoard.reduce<number>((sum, value) => sum + (value ?? 0), 0);
     const nextLives = hits > 0 ? 3 : bonusLives - 1;
     const fullBoard = nextRows === 6 && nextBoard.every((value) => value !== null);
@@ -432,7 +422,7 @@ function App() {
                   <div className="bonus-intro-rules">
                     <p><strong>3 RESPINS</strong> Start with three respins. Any new multiplier restores all three.</p>
                     <p><strong>HOLD & COLLECT</strong> Landed multipliers stay on the board and add together.</p>
-                    <p><strong>EXPAND THE BOARD</strong> Fill a complete row to unlock another row, up to six.</p>
+                    <p><strong>EXPAND THE BOARD</strong> Collect 6 multipliers to unlock row 5, then 12 to unlock row 6.</p>
                     <p><strong>END & MAX WIN</strong> Three empty respins end the bonus. Maximum payout: 5000× your bet.</p>
                   </div>
                   <button className="bonus-start-button" onClick={beginBonus}>
@@ -475,7 +465,6 @@ function App() {
                   </div>
                   <div className="bonus-stats bonus-current-hit">
                     <div className="bonus-collected-total"><small>COLLECTED MULTIPLIER</small><strong>{bonusTotal}×</strong></div>
-                    <div className="bonus-latest-hit"><small>{bonusLastHit > 0 ? "LATEST HIT" : "WAITING FOR HIT"}</small><strong>{bonusLastHit > 0 ? `${bonusLastHit}×` : "—"}</strong></div>
                   </div>
                   <div className="balance-box side-balance">
                     <span className="control-label"><Coins size={13} /> BALANCE</span>

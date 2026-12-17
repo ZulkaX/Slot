@@ -8,7 +8,7 @@ import { PAYTABLE } from "./math/paytable";
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 const money = (value: number) =>
-  new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR" }).format(value);
+  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(value);
 
 const initialGrid: GameSymbol[][] = Array.from({ length: GAME_SETTINGS.columns }, (_, col) =>
   Array.from({ length: GAME_SETTINGS.rows }, (_, row) => ({
@@ -113,8 +113,8 @@ function App() {
     <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
-      <section className="game-heading" aria-label="Mängu pealkiri">
-        <div className="game-heading-kicker"><Sparkles size={14} /> KRISTALLIDE KUNINGRIIK</div>
+      <section className="game-heading" aria-label="Game title">
+        <div className="game-heading-kicker"><Sparkles size={14} /> CRYSTAL KINGDOM</div>
         <h1>MYSTIC <span>CRYSTALS</span></h1>
       </section>
 
@@ -150,26 +150,26 @@ function App() {
 
         <aside className="side-controls">
           <div className="side-topbar">
-            <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Sümbolite väärtused" title="Sümbolite väärtused">
+            <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Symbol values" title="Symbol values">
               <CircleHelp size={18} />
             </button>
-            <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Lülita heli sisse" : "Lülita heli välja"}>
+            <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Turn sound on" : "Turn sound off"}>
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
             </button>
           </div>
           <div className="result-strip side-result" aria-live="polite">
             {spinning ? (
-              <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `KUKKUMINE ${cascadeCount} · ÕNN PÖÖRLEB...` : "ÕNN PÖÖRLEB..."}</>
+              <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `TUMBLE ${cascadeCount} · SPINNING...` : "SPINNING..."}</>
             ) : lastWin > 0 ? (
-              <><Sparkles size={16} /> VÕIT <strong>{money(lastWin)}</strong></>
+              <><Sparkles size={16} /> WIN <strong>{money(lastWin)}</strong></>
             ) : result ? (
-              <>SEEKORD MITTE — PROOVI UUESTI</>
+              <>NO WIN — TRY AGAIN</>
             ) : (
-              <>VALMIS MÄNGIMA?</>
+              <>READY TO PLAY?</>
             )}
           </div>
           <div className="win-history" aria-live="polite">
-            <div className="history-heading">SPINI VÕIDUD</div>
+            <div className="history-heading">SPIN WIN HISTORY</div>
             {winHistory.length > 0 ? (
               <div className="history-list">
                 {winHistory.map((win, index) => {
@@ -179,7 +179,7 @@ function App() {
                       <img src={`/assets/${ASSET_BY_ID[win.symbol]}`} alt="" />
                       <span className="history-symbol">
                         <strong>{symbol?.name ?? win.symbol}</strong>
-                        <small>{win.reels} rida · {win.ways} viisi</small>
+                        <small>{win.reels} reels · {win.ways} ways</small>
                       </span>
                       <b>{money(win.payout)}</b>
                     </div>
@@ -187,17 +187,17 @@ function App() {
                 })}
               </div>
             ) : (
-              <div className="history-empty">{spinning ? "Ootan võite..." : "Võidud ilmuvad siia"}</div>
+              <div className="history-empty">{spinning ? "Waiting for wins..." : "Wins will appear here"}</div>
             )}
             {winHistory.length > 0 && (
               <div className="history-total">
-                <span>KOKKU</span>
+                <span>TOTAL</span>
                 <strong>{money(winHistory.reduce((sum, win) => sum + win.payout, 0))}</strong>
               </div>
             )}
           </div>
           <div className="balance-box side-balance">
-            <span className="control-label"><Coins size={13} /> SALDO</span>
+            <span className="control-label"><Coins size={13} /> BALANCE</span>
             <strong>{money(balance)}</strong>
           </div>
           <button className="spin-button side-spin" onClick={runSpin} disabled={spinning || balance < bet}>
@@ -207,14 +207,14 @@ function App() {
             </span>
           </button>
           <div className="bet-control side-bet">
-            <span className="control-label">PANUS</span>
+            <span className="control-label">BET</span>
             <div className="bet-stepper">
               <button onClick={() => adjustBet(-1)} disabled={spinning || bet <= GAME_SETTINGS.minBet}>−</button>
               <strong>{money(bet)}</strong>
               <button onClick={() => adjustBet(1)} disabled={spinning || bet >= GAME_SETTINGS.maxBet}>+</button>
             </div>
           </div>
-          <button className="reset-balance" onClick={() => { setBalance(GAME_SETTINGS.startingBalance); setLastWin(0); setResult(null); }}>Lähtesta saldo</button>
+          <button className="reset-balance" onClick={() => { setBalance(GAME_SETTINGS.startingBalance); setLastWin(0); setResult(null); }}>RESET BALANCE</button>
         </aside>
         </div>
       </section>
@@ -225,8 +225,8 @@ function App() {
             <button className="modal-close" onClick={() => setShowPaytable(false)}>×</button>
             <div className="rules-heading">
               <div className="eyebrow"><Sparkles size={13} /> MYSTIC CRYSTALS</div>
-              <h2>MÄNGU REEGLID JA VÄLJAMAKSED</h2>
-              <p>Sümbolid maksavad kõikjal mängulaual. Võidu suurus sõltub sama sümboli koguarvust ühel keerutusel.</p>
+              <h2>GAME RULES & PAYOUTS</h2>
+              <p>Symbols pay anywhere on the board. Payouts depend on the total number of matching symbols in a spin.</p>
             </div>
             <div className="paytable-scroll">
               <div className="payout-grid">
@@ -247,15 +247,15 @@ function App() {
               </div>
             </div>
             <div className="rules-specials">
-              <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Asendab tavalisi sümboleid · juhuslik kordaja 2×–5×</small></span></div>
-              <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Boonussümbol · ilmub eraldi boonusmehhanismis</small></span></div>
+              <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Substitutes for regular symbols · random multiplier 2×–5×</small></span></div>
+              <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Bonus symbol · bonus feature coming soon</small></span></div>
             </div>
-            <p className="modal-note">Väljamaksed on panuse kordajad. Näiteks 5× tähendab viiekordset panust.</p>
+            <p className="modal-note">Payouts are bet multipliers. For example, 5× means five times your bet.</p>
           </section>
         </div>
       )}
 
-      <footer className="page-footer">SLOT<span>.</span> <small>DESIGNED FOR THE NEXT SPIN</small></footer>
+      <footer className="page-footer">SLOT<span>.</span> <small>MADE FOR THE NEXT SPIN</small></footer>
     </main>
   );
 }

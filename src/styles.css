@@ -1384,3 +1384,76 @@ button { font: inherit; }
   .history-symbol strong { font-size: 8px; }
   .history-row > b { font-size: 8px; }
 }
+
+
+/* Brighter, larger win feedback and readable spin-history details. */
+.side-result {
+  min-height: 62px;
+  color: #fff0cf;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-shadow: 0 0 12px rgba(255,199,103,.35);
+  border-bottom-color: rgba(240,198,116,.28);
+}
+.side-result strong {
+  color: #ffd77f;
+  font-size: 22px;
+  font-weight: 800;
+  text-shadow: 0 0 14px rgba(255,194,82,.48);
+}
+.side-result svg {
+  width: 19px;
+  height: 19px;
+  color: #ffdc91;
+  filter: drop-shadow(0 0 5px rgba(255,198,103,.65));
+}
+.history-heading {
+  color: #f0d39a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+.history-row {
+  min-height: 44px;
+  border-color: rgba(240,202,132,.18);
+  background: linear-gradient(100deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+}
+.history-row img { width: 32px; height: 32px; }
+.history-symbol strong {
+  color: #fff7e8;
+  font-size: 11px;
+  font-weight: 700;
+}
+.history-symbol small {
+  color: #c9b9d8;
+  font-size: 9px;
+}
+.history-row > b {
+  color: #ffda83;
+  font-size: 11px;
+  font-weight: 800;
+  text-shadow: 0 0 8px rgba(255,193,78,.28);
+}
+.history-empty {
+  color: #c9bdd8;
+  font-size: 10px;
+}
+.history-total {
+  color: #e4d3ed;
+  font-size: 10px;
+}
+.history-total strong {
+  color: #ffda83;
+  font-size: 14px;
+  text-shadow: 0 0 9px rgba(255,193,78,.3);
+}
+@media (max-width: 760px) {
+  .side-result { font-size: 10px; min-height: 52px; }
+  .side-result strong { font-size: 17px; }
+  .history-heading { font-size: 8px; }
+  .history-row img { width: 25px; height: 25px; }
+  .history-symbol strong { font-size: 9px; }
+  .history-symbol small { font-size: 8px; }
+  .history-row > b { font-size: 9px; }
+}

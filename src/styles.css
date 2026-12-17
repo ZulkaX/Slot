@@ -140,20 +140,23 @@ button { font: inherit; }
   background-position: center top;
   background-attachment: fixed;
 }
+/* Clean symbol presentation: no tile bars, no clipping, and no image enlargement. */
 .symbol-cell {
   overflow: visible;
-  background: radial-gradient(ellipse at 50% 38%, rgba(87,58,132,.16), rgba(18,14,30,.30) 72%);
-  border-color: rgba(255,255,255,.055);
-  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 2px 4px rgba(0,0,0,.16);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
-.symbol-cell.high {
-  background: radial-gradient(ellipse at 50% 38%, rgba(125,77,164,.18), rgba(28,18,42,.34) 75%);
+.symbol-cell.high,
+.symbol-cell.low,
+.symbol-cell.wild-cell {
+  background: transparent;
 }
 .symbol-art {
   display: block;
-  width: 112%;
-  height: 112%;
-  max-width: none;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
   min-height: 0;
   object-fit: contain;
   overflow: visible;
@@ -162,8 +165,8 @@ button { font: inherit; }
   pointer-events: none;
 }
 .symbol-cell.wild-cell .symbol-art {
-  width: 116%;
-  height: 116%;
+  width: 100%;
+  height: 100%;
   filter: drop-shadow(0 0 9px rgba(208,151,255,.65));
 }
 .legend-item { min-height: 44px; }
@@ -175,7 +178,7 @@ button { font: inherit; }
 }
 .scatter-legend { border-color: #e9bd6960; color: #f2d89e; }
 @media (max-width: 600px) {
-  .symbol-art { width: 116%; height: 116%; }
+  .symbol-art { width: 100%; height: 100%; }
   .legend-art { width: 25px; height: 25px; }
 }
 

@@ -140,6 +140,17 @@ button { font: inherit; }
   background-position: center top;
   background-attachment: fixed;
 }
+/* Uniform reel cells: every symbol type uses the same borderless, transparent tile. */
+.reel-column .symbol-cell,
+.reel-column .symbol-cell.high,
+.reel-column .symbol-cell.low,
+.reel-column .symbol-cell.wild-cell {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
 /* Clean symbol presentation: no tile bars, no clipping, and no image enlargement. */
 .symbol-cell {
   overflow: visible;

@@ -18,6 +18,6 @@ export const SYMBOLS: {
   { id: "jack", name: "Tsitriin", glyph: "J", tier: "low", weight: 12 },
   { id: "ten", name: "Quartz", glyph: "10", tier: "low", weight: 12 },
   { id: "nine", name: "Amethyst Geode", glyph: "9", tier: "low", weight: 12 },
-  { id: "wild", name: "WILD", glyph: "W", tier: "wild", weight: 3 },
-  { id: "scatter", name: "SCATTER", glyph: "✧", tier: "scatter", weight: 1 },
+  { id: "wild", name: "WILD", glyph: "W", tier: "wild", weight: 0.1 },
+  { id: "scatter", name: "SCATTER", glyph: "✧", tier: "scatter", weight: 1.46 },
 ];

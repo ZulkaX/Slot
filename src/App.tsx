@@ -32,7 +32,8 @@ function App() {
   const [showPaytable, setShowPaytable] = useState(false);
   const [bonusActive, setBonusActive] = useState(false);
   const [bonusBusy, setBonusBusy] = useState(false);
-  const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(36).fill(null));
+  const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(48).fill(null));
+  const [bonusColumns, setBonusColumns] = useState(6);
   const [bonusLives, setBonusLives] = useState(3);
   const [bonusWave, setBonusWave] = useState(0);
   const [bonusTotal, setBonusTotal] = useState(0);
@@ -46,7 +47,8 @@ function App() {
   );
 
   const startBonus = (triggerBet: number) => {
-    setBonusBoard(Array(36).fill(null));
+    setBonusBoard(Array(48).fill(null));
+    setBonusColumns(6);
     setBonusLives(3);
     setBonusWave(0);
     setBonusTotal(0);
@@ -82,56 +84,68 @@ function App() {
     setBonusBusy(true);
 
     const nextBoard = [...bonusBoard];
+    const activeCellCount = bonusColumns * 6;
+    const emptyCells = Array.from({ length: activeCellCount }, (_, index) => index)
+      .filter((index) => nextBoard[index] === null);
     let hits = 0;
-    for (let index = 0; index < nextBoard.length; index += 1) {
-      if (nextBoard[index] === null && Math.random() < 0.01) {
+
+    // Hold-and-respin: every empty position spins together; landed multipliers lock.
+    const rolling: Record<number, number> = {};
+    emptyCells.forEach((index) => {
+      rolling[index] = pickBonusMultiplier();
+      if (Math.random() < 0.01) {
         nextBoard[index] = pickBonusMultiplier();
         hits += 1;
       }
-    }
-    const nextTotal = nextBoard.reduce<number>((sum, value) => sum + (value ?? 0), 0);
-    const nextLives = hits > 0 ? 3 : bonusLives - 1;
-    const fullBoard = nextBoard.every((value) => value !== null);
-    const ended = fullBoard || nextLives <= 0;
-
-    // Reveal in a flowing serpentine wave: only the current tile spins.
-    const emptyCells = bonusBoard
-      .map((value, index) => value === null ? index : -1)
-      .filter((index) => index >= 0);
-    // Sweep down the first column, then move one column right and sweep
-    // down again, matching the requested vertical top-to-bottom wave.
-    const stopOrder = [...emptyCells].sort((a, b) =>
-      (a % 6) - (b % 6) || Math.floor(a / 6) - Math.floor(b / 6),
-    );
+    });
 
     setBonusWave((value) => value + 1);
-    for (const index of stopOrder) {
-      setBonusRollingCells({ [index]: pickBonusMultiplier() });
-      // Longer reel run with a gradual slowdown and a suspenseful hold.
-      const reelIntervals = [42, 50, 62, 78, 96];
-      for (const interval of reelIntervals) {
-        await wait(interval);
-        setBonusRollingCells({ [index]: pickBonusMultiplier() });
-      }
-      await wait(155);
-
-      setBonusRollingCells({});
-      if (nextBoard[index] !== null) {
-        setBonusBoard((current) => {
-          const updated = [...current];
-          updated[index] = nextBoard[index];
-          return updated;
-        });
-      }
-      await wait(nextBoard[index] !== null ? 145 : 85);
+    setBonusRollingCells(rolling);
+    for (let tick = 0; tick < 7; tick += 1) {
+      await wait(105 + tick * 8);
+      const nextRolling: Record<number, number> = {};
+      emptyCells.forEach((index) => {
+        if (nextBoard[index] === null || rolling[index] !== undefined) {
+          nextRolling[index] = pickBonusMultiplier();
+        }
+      });
+      setBonusRollingCells(nextRolling);
     }
+    await wait(360);
+    setBonusRollingCells({});
+
+    if (hits > 0) {
+      setBonusBoard(nextBoard);
+      await wait(720);
+    }
+
+    // A completely filled column unlocks one additional column, up to eight.
+    let nextColumns = bonusColumns;
+    for (let column = 0; column < bonusColumns; column += 1) {
+      const columnFilled = Array.from({ length: 6 }, (_, row) =>
+        nextBoard[row * 8 + column] !== null,
+      ).every(Boolean);
+      if (columnFilled && nextColumns < 8) {
+        nextColumns += 1;
+        break;
+      }
+    }
+    if (nextColumns !== bonusColumns) {
+      setBonusColumns(nextColumns);
+      await wait(550);
+    }
+
+    const nextTotal = nextBoard.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+    const nextLives = hits > 0 ? 3 : bonusLives - 1;
+    const fullBoard = nextColumns === 8 && nextBoard.every((value) => value !== null);
+    const ended = fullBoard || nextLives <= 0;
 
     setBonusTotal(nextTotal);
     setBonusLives(nextLives);
     if (ended) {
       const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
       setBonusEnding(true);
-      await wait(1800);
+      await wait(1900);
       setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
       setLastWin(Number((bonusBet * payoutMultiplier).toFixed(2)));
       setBonusActive(false);
@@ -367,11 +381,11 @@ function App() {
                 </div>
                 <aside className="side-controls bonus-side-controls">
                   <div className="side-topbar bonus-topbar">
-                    <span className="bonus-panel-label">BONUS ROUND</span>
-                    <span className="bonus-wave">WAVE {bonusWave}</span>
+                    <span className="bonus-panel-label">HOLD & RESPIN</span>
+                    <span className="bonus-wave">RESPIN {bonusWave}</span>
                   </div>
                   <div className="result-strip side-result bonus-lives">
-                    <span>LIVES</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong>
+                    <span>RESPINS LEFT</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong>
                   </div>
                   <div className="bonus-stats">
                     <div><small>COLLECTED MULTIPLIER</small><strong>{bonusTotal}×</strong></div>
@@ -383,16 +397,16 @@ function App() {
                     <strong>{money(balance)}</strong>
                   </div>
                   {bonusEnding ? (
-                    <div className="bonus-ending">{bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"}</div>
+                    <div className="bonus-ending">{bonusColumns === 8 && bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"}</div>
                   ) : (
                     <button className="spin-button side-spin bonus-reveal-button" onClick={runBonusWave} disabled={bonusBusy}>
                       <span className="spin-inner">
-                        <span className="spin-caption">{bonusBusy ? "REVEALING" : "NEXT WAVE"}</span>
-                        <strong>{bonusBusy ? "..." : "REVEAL"}</strong>
+                        <span className="spin-caption">{bonusBusy ? "RESPINNING" : "RESPIN"}</span>
+                        <strong>{bonusBusy ? "..." : "SPIN"}</strong>
                       </span>
                     </button>
                   )}
-                  <div className="bonus-instructions">New multipliers stay on the board. An empty wave costs one life; any hit restores all 3 lives.</div>
+                  <div className="bonus-instructions">Landed multipliers lock in place. Any hit restores all 3 respins; three empty respins end the bonus. Full columns unlock up to 2 extra columns.</div>
                 </aside>
               </div>
             </section>

@@ -378,6 +378,20 @@ function App() {
       </section>
 
 
+      {bonusPurchaseConfirm && (
+        <div className="modal-backdrop bonus-purchase-backdrop" onClick={() => setBonusPurchaseConfirm(false)}>
+          <section className="bonus-purchase-modal" role="dialog" aria-modal="true" aria-label="Confirm bonus purchase" onClick={(event) => event.stopPropagation()}>
+            <div className="bonus-intro-kicker"><Sparkles size={16} /> CRYSTAL KINGDOM</div>
+            <h2>BUY BONUS?</h2>
+            <p>You are about to purchase the Crystal Multiplier Bonus.</p>
+            <div className="bonus-purchase-price"><span>PURCHASE COST</span><strong>{money(bet * 100)}</strong></div>
+            <div className="bonus-purchase-actions">
+              <button className="bonus-cancel-button" onClick={() => setBonusPurchaseConfirm(false)}>CANCEL</button>
+              <button className="bonus-confirm-button" onClick={confirmBuyBonus}>CONFIRM PURCHASE</button>
+            </div>
+          </section>
+        </div>
+      )}
       {bonusActive && (
         <section className="bonus-overlay" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.28), rgba(9,8,18,.62)), url("/assets/${BONUS_BACKGROUND_ASSET}")` }}>
           <div className="bonus-shell">
@@ -458,6 +472,20 @@ function App() {
                 </aside>
               </div>
             </section>
+            )}
+            {bonusEnding && (
+              <div className="bonus-result-backdrop">
+                <div className="bonus-result-panel">
+                  <div className="bonus-intro-kicker"><Sparkles size={16} /> CRYSTAL KINGDOM</div>
+                  <h2>BONUS COMPLETE</h2>
+                  <p>YOUR TOTAL WIN</p>
+                  <strong className="bonus-final-amount">{money(bonusFinalWin)}</strong>
+                  <span className="bonus-final-multiplier">{Math.min(5000, bonusTotal)}× MULTIPLIER</span>
+                  <button className="bonus-start-button" onClick={() => { setBonusActive(false); setBonusEnding(false); setBonusBusy(false); }}>
+                    <span>RETURN TO GAME</span><strong>CONTINUE</strong>
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </section>

@@ -98,11 +98,11 @@ function App() {
     const emptyCells = bonusBoard
       .map((value, index) => value === null ? index : -1)
       .filter((index) => index >= 0);
-    const stopOrder = [...emptyCells].sort((a, b) => {
-      const rowA = Math.floor(a / 6), rowB = Math.floor(b / 6);
-      if (rowA !== rowB) return rowA - rowB;
-      return rowA % 2 === 0 ? (a % 6) - (b % 6) : (b % 6) - (a % 6);
-    });
+    // Sweep down the first column, then move one column right and sweep
+    // down again, matching the requested vertical top-to-bottom wave.
+    const stopOrder = [...emptyCells].sort((a, b) =>
+      (a % 6) - (b % 6) || Math.floor(a / 6) - Math.floor(b / 6),
+    );
 
     setBonusWave((value) => value + 1);
     for (const index of stopOrder) {

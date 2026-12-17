@@ -116,30 +116,6 @@ function App() {
       </section>
 
       <section className="game-card">
-        <div className="game-meta">
-          <div className="header-left-control">
-            <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Sümbolite väärtused" title="Sümbolite väärtused">
-              <CircleHelp size={18} />
-            </button>
-          </div>
-          <div className="result-strip header-result" aria-live="polite">
-          {spinning ? (
-            <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `KUKKUMINE ${cascadeCount} · ÕNN PÖÖRLEB...` : "ÕNN PÖÖRLEB..."}</>
-          ) : lastWin > 0 ? (
-            <><Sparkles size={16} /> VÕIT <strong>{money(lastWin)}</strong></>
-          ) : result ? (
-            <>SEEKORD MITTE — PROOVI UUESTI</>
-          ) : (
-            <>VALMIS MÄNGIMA?</>
-          )}
-        </div>
-          <div className="header-right-control">
-            <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Lülita heli sisse" : "Lülita heli välja"}>
-              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-            </button>
-          </div>
-        </div>
-
         <div className="board-layout">
         <div className={`reels-wrap ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "spin-drop" ? "is-spin-dropping" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
           <div className="reels-grid">
@@ -170,6 +146,25 @@ function App() {
         </div>
 
         <aside className="side-controls">
+          <div className="side-topbar">
+            <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Sümbolite väärtused" title="Sümbolite väärtused">
+              <CircleHelp size={18} />
+            </button>
+            <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Lülita heli sisse" : "Lülita heli välja"}>
+              {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+            </button>
+          </div>
+          <div className="result-strip side-result" aria-live="polite">
+            {spinning ? (
+              <><AudioLines size={16} className="pulse-icon" /> {cascadeCount > 0 ? `KUKKUMINE ${cascadeCount} · ÕNN PÖÖRLEB...` : "ÕNN PÖÖRLEB..."}</>
+            ) : lastWin > 0 ? (
+              <><Sparkles size={16} /> VÕIT <strong>{money(lastWin)}</strong></>
+            ) : result ? (
+              <>SEEKORD MITTE — PROOVI UUESTI</>
+            ) : (
+              <>VALMIS MÄNGIMA?</>
+            )}
+          </div>
           <div className="balance-box side-balance">
             <span className="control-label"><Coins size={13} /> SALDO</span>
             <strong>{money(balance)}</strong>

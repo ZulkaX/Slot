@@ -41,7 +41,7 @@ function evaluateWins(grid: GameSymbol[][], bet: number): Win[] {
       if (grid[column].some((cell) => cell.id === symbol.id || cell.id === "wild")) reels += 1;
       else break;
     }
-    if (reels < 3) continue;
+    if (reels < 4) continue;
     const pay = PAYTABLE[symbol.id]?.[reels] ?? 0;
     if (pay <= 0) continue;
     const { ways, multiplierWays } = countWaysAndMultiplier(grid, symbol.id, reels);
@@ -69,8 +69,14 @@ function removeWinningSymbols(grid: GameSymbol[][], wins: Win[]): GameSymbol[][]
 
 export function evaluateGrid(grid: GameSymbol[][], bet: number): SpinResult {
   const wins = evaluateWins(grid, bet);
-  const totalWin = wins.reduce((sum, win) => sum + win.payout, 0);
-  return { grid, wins, totalWin, cascades: wins.length ? [{ grid, wins, totalWin }] : [] };
+  let remaining = Math.max(0, bet * 5000);
+  for (const win of wins) {
+    win.payout = Math.min(win.payout, remaining);
+    remaining = Math.max(0, remaining - win.payout);
+  }
+  const paidWins = wins.filter((win) => win.payout > 0);
+  const totalWin = paidWins.reduce((sum, win) => sum + win.payout, 0);
+  return { grid, wins: paidWins, totalWin, cascades: paidWins.length ? [{ grid, wins: paidWins, totalWin }] : [] };
 }
 
 export function spinGame(bet: number): SpinResult {
@@ -81,11 +87,19 @@ export function spinGame(bet: number): SpinResult {
   for (let index = 0; index < 100; index += 1) {
     const wins = evaluateWins(grid, bet);
     if (!wins.length) break;
-    const cascadeWin = wins.reduce((sum, win) => sum + win.payout, 0);
-    cascades.push({ grid, wins, totalWin: cascadeWin });
-    allWins.push(...wins);
+    let remaining = Math.max(0, bet * 5000 - totalWin);
+    for (const win of wins) {
+      win.payout = Math.min(win.payout, remaining);
+      remaining = Math.max(0, remaining - win.payout);
+    }
+    const paidWins = wins.filter((win) => win.payout > 0);
+    if (!paidWins.length) break;
+    const cascadeWin = paidWins.reduce((sum, win) => sum + win.payout, 0);
+    cascades.push({ grid, wins: paidWins, totalWin: cascadeWin });
+    allWins.push(...paidWins);
     totalWin += cascadeWin;
-    grid = removeWinningSymbols(grid, wins);
+    if (totalWin >= bet * 5000) break;
+    grid = removeWinningSymbols(grid, paidWins);
   }
   return { grid, wins: allWins, totalWin, cascades };
 }

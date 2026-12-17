@@ -94,39 +94,27 @@ function App() {
     const fullBoard = nextBoard.every((value) => value !== null);
     const ended = fullBoard || nextLives <= 0;
 
-    // Start all empty cells as individual mini-reels.
+    // Reveal in a flowing serpentine wave: only the current tile spins.
     const emptyCells = bonusBoard
       .map((value, index) => value === null ? index : -1)
       .filter((index) => index >= 0);
-    const rolling: Record<number, number> = {};
-    emptyCells.forEach((index) => { rolling[index] = pickBonusMultiplier(); });
-    setBonusRollingCells(rolling);
+    const stopOrder = [...emptyCells].sort((a, b) => {
+      const rowA = Math.floor(a / 6), rowB = Math.floor(b / 6);
+      if (rowA !== rowB) return rowA - rowB;
+      return rowA % 2 === 0 ? (a % 6) - (b % 6) : (b % 6) - (a % 6);
+    });
+
     setBonusWave((value) => value + 1);
-
-    // Cycle through changing multiplier faces, then progressively slow down.
-    for (let tick = 0; tick < 15; tick += 1) {
-      await wait(55 + tick * 7);
-      setBonusRollingCells((current) => {
-        const updated = { ...current };
-        Object.keys(updated).forEach((key) => {
-          updated[Number(key)] = pickBonusMultiplier();
-        });
-        return updated;
-      });
-    }
-
-    // Stop column-by-column, one cell at a time. Each stop resolves to either
-    // its actual multiplier or a genuinely empty tile.
-    const stopOrder = [...emptyCells].sort((a, b) =>
-      (a % 6) - (b % 6) || Math.floor(a / 6) - Math.floor(b / 6),
-    );
     for (const index of stopOrder) {
-      await wait(72);
-      setBonusRollingCells((current) => {
-        const updated = { ...current };
-        delete updated[index];
-        return updated;
-      });
+      setBonusRollingCells({ [index]: pickBonusMultiplier() });
+      // Fast reel-like symbol cycling, then a short deceleration before stop.
+      for (let tick = 0; tick < 3; tick += 1) {
+        await wait(34);
+        setBonusRollingCells({ [index]: pickBonusMultiplier() });
+      }
+      await wait(52);
+
+      setBonusRollingCells({});
       if (nextBoard[index] !== null) {
         setBonusBoard((current) => {
           const updated = [...current];
@@ -134,11 +122,11 @@ function App() {
           return updated;
         });
       }
+      await wait(24);
     }
 
     setBonusTotal(nextTotal);
     setBonusLives(nextLives);
-    setBonusRollingCells({});
     if (ended) {
       const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
       setBonusEnding(true);
@@ -148,6 +136,7 @@ function App() {
       setBonusActive(false);
       setBonusEnding(false);
     }
+    setBonusRollingCells({});
     setBonusBusy(false);
   };
 
@@ -361,7 +350,7 @@ function App() {
                     <div
                       className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""}`}
                       key={index}
-                      style={{ "--bonus-delay": `${(Math.floor(index / 6) * 55) + ((index % 6) * 35)}ms` } as CSSProperties}
+                      style={{ "--bonus-delay": "0ms" } as CSSProperties}
                     >
                       {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
                       {value === null && bonusRollingCells[index] !== undefined && (

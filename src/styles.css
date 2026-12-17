@@ -1878,3 +1878,40 @@ button { font: inherit; }
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Sequential single-tile reel: only the active cell moves, with a fast,
+   smooth vertical symbol roll and a crisp stop before the next tile starts. */
+.bonus-tile.is-rolling {
+  overflow: hidden;
+  border-color: rgba(235, 202, 255, .78);
+  background: linear-gradient(180deg, rgba(55, 31, 82, .78), rgba(13, 9, 29, .9)) !important;
+  box-shadow: inset 0 0 22px rgba(196,126,255,.32), 0 0 13px rgba(196,126,255,.3);
+}
+.bonus-tile .bonus-roll-art {
+  z-index: 3;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(190, 110, 255, .68));
+  animation: bonusSingleReelSpin 105ms linear infinite;
+  will-change: transform, filter;
+}
+@keyframes bonusSingleReelSpin {
+  0% { transform: translate(-50%, -145%) scale(.94); filter: blur(1.3px) brightness(1.25); }
+  45% { transform: translate(-50%, -50%) scale(1); filter: blur(.25px) brightness(1.35); }
+  100% { transform: translate(-50%, 45%) scale(.94); filter: blur(1.3px) brightness(1.25); }
+}
+.bonus-tile.is-filled {
+  animation: bonusLockIn 360ms cubic-bezier(.16,.84,.28,1) both;
+}
+@keyframes bonusLockIn {
+  0% { transform: scale(1); box-shadow: inset 0 0 18px rgba(196,126,255,.22); }
+  55% { transform: scale(1.055); border-color: rgba(255,224,153,.98); box-shadow: 0 0 24px rgba(255,205,120,.62), inset 0 0 15px rgba(255,255,255,.14); }
+  100% { transform: scale(1); border-color: rgba(240,202,132,.58); box-shadow: 0 0 14px rgba(187,113,255,.28), inset 0 0 12px rgba(255,255,255,.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonus-tile.is-rolling .bonus-roll-art,
+  .bonus-tile.is-filled {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

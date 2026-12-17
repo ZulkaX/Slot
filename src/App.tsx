@@ -39,6 +39,7 @@ function App() {
   const [bonusBusy, setBonusBusy] = useState(false);
   const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(36).fill(null));
   const [bonusRows, setBonusRows] = useState(4);
+  const [bonusUnlockingRow, setBonusUnlockingRow] = useState<number | null>(null);
   const [bonusLives, setBonusLives] = useState(3);
   const [bonusWave, setBonusWave] = useState(0);
   const [bonusTotal, setBonusTotal] = useState(0);
@@ -70,6 +71,7 @@ function App() {
   const startBonus = (triggerBet: number) => {
     setBonusBoard(Array(36).fill(null));
     setBonusRows(4);
+    setBonusUnlockingRow(null);
     setBonusLives(3);
     setBonusWave(0);
     setBonusTotal(0);
@@ -171,8 +173,10 @@ function App() {
     const landedCount = nextBoard.filter((value) => value !== null).length;
     const nextRows = Math.min(6, 4 + Math.floor(landedCount / 6));
     if (nextRows > bonusRows) {
+      setBonusUnlockingRow(bonusRows);
       setBonusRows(nextRows);
-      await wait(850);
+      await wait(1050);
+      setBonusUnlockingRow(null);
     }
 
     const nextTotal = nextBoard.reduce<number>((sum, value) => sum + (value ?? 0), 0);
@@ -441,16 +445,17 @@ function App() {
                     const row = Math.floor(index / 6);
                     const value = bonusBoard[index];
                     const locked = row >= bonusRows;
+                    const unlocking = row === bonusUnlockingRow;
                     return (
                       <div
-                        className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""} ${locked ? "is-locked" : ""} ${row === bonusRows ? "is-next-row" : ""}`}
+                        className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""} ${locked ? "is-locked" : ""} ${unlocking ? "is-unlocking" : ""} ${row === bonusRows ? "is-next-row" : ""}`}
                         key={index}
                         style={{ "--bonus-delay": "0ms" } as CSSProperties}
                       >
-                        {locked ? (
-                          <div className="bonus-lock-content" aria-label={`Unlock row with ${row === 4 ? 6 : 12} collected multipliers`}>
+                        {locked || unlocking ? (
+                          <div className="bonus-lock-content" aria-label={unlocking ? "Row unlocking" : "Locked row"}>
                             <span className="bonus-lock-icon" aria-hidden="true">🔒</span>
-                            {index % 6 === 0 && (
+                            {!unlocking && index % 6 === 0 && (
                               <span className="bonus-lock-progress">
                                 {Math.max(0, (row === 4 ? 6 : 12) - bonusBoard.filter((item) => item !== null).length)} MORE TO UNLOCK
                               </span>

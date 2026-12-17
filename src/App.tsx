@@ -131,7 +131,7 @@ function App() {
     const rolling: Record<number, number> = {};
     emptyCells.forEach((index) => {
       rolling[index] = pickBonusMultiplier();
-      if (Math.random() < 0.016) {
+      if (Math.random() < 0.0395) {
         nextBoard[index] = pickBonusMultiplier();
         hits += 1;
       }

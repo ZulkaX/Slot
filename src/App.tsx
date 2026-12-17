@@ -148,7 +148,11 @@ function App() {
                     <div
                       className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${cell.instanceId !== undefined && winningCellIds.has(cell.instanceId) ? "win-cell" : ""} ${cell.instanceId !== undefined && dropOffsets[cell.instanceId] !== undefined ? "drop-cell" : ""}`}
                       key={cell.instanceId ?? `initial-${colIndex}-${rowIndex}`}
-                      style={cell.instanceId !== undefined && dropOffsets[cell.instanceId] !== undefined ? ({ "--drop-rows": dropOffsets[cell.instanceId] } as CSSProperties) : undefined}
+                      style={tumblePhase === "spin-drop"
+                        ? ({ "--spin-delay": `${rowIndex * 170 + colIndex * 55}ms` } as CSSProperties)
+                        : cell.instanceId !== undefined && dropOffsets[cell.instanceId] !== undefined
+                          ? ({ "--drop-rows": dropOffsets[cell.instanceId] } as CSSProperties)
+                          : undefined}
                     >
                       <img className="symbol-art" src={`/assets/${ASSET_BY_ID[cell.id]}`} alt={symbol?.name ?? cell.id} draggable={false} />
                       {isWild && <span className="wild-tag">WILD</span>}

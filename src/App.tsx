@@ -32,6 +32,8 @@ function App() {
   const [showPaytable, setShowPaytable] = useState(false);
   const [bonusActive, setBonusActive] = useState(false);
   const [bonusIntro, setBonusIntro] = useState(false);
+  const [bonusPurchaseConfirm, setBonusPurchaseConfirm] = useState(false);
+  const [bonusFinalWin, setBonusFinalWin] = useState(0);
   const [bonusBusy, setBonusBusy] = useState(false);
   const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(48).fill(null));
   const [bonusColumns, setBonusColumns] = useState(6);
@@ -53,6 +55,7 @@ function App() {
     setBonusLives(3);
     setBonusWave(0);
     setBonusTotal(0);
+    setBonusFinalWin(0);
     setBonusBet(triggerBet);
     setBonusEnding(false);
     setBonusBusy(false);
@@ -76,10 +79,15 @@ function App() {
   const buyBonus = () => {
     const purchaseCost = Number((bet * 100).toFixed(2));
     if (spinning || bonusActive || balance < purchaseCost) return;
+    setBonusPurchaseConfirm(true);
+  };
+
+  const confirmBuyBonus = () => {
+    const purchaseCost = Number((bet * 100).toFixed(2));
+    if (spinning || bonusActive || balance < purchaseCost) { setBonusPurchaseConfirm(false); return; }
+    setBonusPurchaseConfirm(false);
     setBalance((value) => Number((value - purchaseCost).toFixed(2)));
-    setLastWin(0);
-    setResult(null);
-    setWinHistory([]);
+    setLastWin(0); setResult(null); setWinHistory([]);
     startBonus(bet);
   };
 
@@ -166,9 +174,9 @@ function App() {
       setBonusEnding(true);
       await wait(1900);
       setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
-      setLastWin(Number((bonusBet * payoutMultiplier).toFixed(2)));
-      setBonusActive(false);
-      setBonusEnding(false);
+      const finalWin = Number((bonusBet * payoutMultiplier).toFixed(2));
+      setLastWin(finalWin);
+      setBonusFinalWin(finalWin);
     }
     setBonusRollingCells({});
     setBonusBusy(false);
@@ -384,15 +392,14 @@ function App() {
                   <h2>CRYSTAL <span>MULTIPLIER BONUS</span></h2>
                   <p className="bonus-intro-lead">HOLD YOUR CRYSTALS. BUILD YOUR MULTIPLIER.</p>
                   <div className="bonus-intro-rules">
-                    <div><strong>3 RESPINS</strong><span>You start with three respins.</span></div>
-                    <div><strong>HOLD & COLLECT</strong><span>Every multiplier that lands locks in place and adds to your total.</span></div>
-                    <div><strong>RESET TO 3</strong><span>Any new multiplier restores all three respins. Three empty respins end the bonus.</span></div>
-                    <div><strong>EXPAND THE BOARD</strong><span>Fill a complete column to unlock an extra column, up to eight columns.</span></div>
-                    <div><strong>MAX WIN 5000×</strong><span>Your collected multiplier is multiplied by your triggering bet. Maximum payout is 5000×.</span></div>
+                    <p><strong>3 RESPINS</strong> Start with three respins. Any new multiplier restores all three.</p>
+                    <p><strong>HOLD & COLLECT</strong> Landed multipliers stay on the board and add together.</p>
+                    <p><strong>EXPAND THE BOARD</strong> Fill a complete column to unlock another column, up to eight.</p>
+                    <p><strong>END & MAX WIN</strong> Three empty respins end the bonus. Maximum payout: 5000× your bet.</p>
                   </div>
                   <button className="bonus-start-button" onClick={beginBonus}>
-                    <span>START BONUS</span>
-                    <strong>LET'S PLAY</strong>
+                    <span>BONUS IS READY</span>
+                    <strong>CLICK TO START</strong>
                   </button>
                   <p className="bonus-intro-footnote">GOOD LUCK — MAY THE CRYSTALS SHINE</p>
                 </div>

@@ -2929,3 +2929,22 @@ button { font: inherit; }
   .side-spin-modes { gap: 5px; margin-top: -5px; }
   .side-spin-modes .mode-button { min-height: 28px; font-size: 7px; }
 }
+
+
+/* Preview layout: explicitly pin the speed toggles immediately under Spin. */
+.side-controls > .side-topbar { order: 0; }
+.side-controls > .side-result { order: 1; }
+.side-controls > .win-history { order: 2; }
+.side-controls > .side-balance { order: 3; }
+.side-controls > .side-spin { order: 4; }
+.side-controls > .side-spin-modes {
+  order: 5;
+  position: relative;
+  z-index: 2;
+  margin: -2px 0 4px;
+  display: flex !important;
+  visibility: visible !important;
+}
+.side-controls > .bonus-buy-button { order: 6; }
+.side-controls > .side-bet { order: 7; }
+.side-controls > .reset-balance { order: 8; }

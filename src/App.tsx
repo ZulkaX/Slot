@@ -36,8 +36,8 @@ function App() {
   const [bonusPurchaseConfirm, setBonusPurchaseConfirm] = useState(false);
   const [bonusFinalWin, setBonusFinalWin] = useState(0);
   const [bonusBusy, setBonusBusy] = useState(false);
-  const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(48).fill(null));
-  const [bonusColumns, setBonusColumns] = useState(6);
+  const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(36).fill(null));
+  const [bonusRows, setBonusRows] = useState(4);
   const [bonusLives, setBonusLives] = useState(3);
   const [bonusWave, setBonusWave] = useState(0);
   const [bonusTotal, setBonusTotal] = useState(0);
@@ -51,8 +51,8 @@ function App() {
   );
 
   const startBonus = (triggerBet: number) => {
-    setBonusBoard(Array(48).fill(null));
-    setBonusColumns(6);
+    setBonusBoard(Array(36).fill(null));
+    setBonusRows(4);
     setBonusLives(3);
     setBonusWave(0);
     setBonusTotal(0);
@@ -98,10 +98,10 @@ function App() {
     setBonusBusy(true);
 
     const nextBoard = [...bonusBoard];
-    // Board storage uses a fixed 8-column stride so newly unlocked columns
-    // do not shift the multipliers already collected in earlier columns.
-    const emptyCells = Array.from({ length: 6 }, (_, row) =>
-      Array.from({ length: bonusColumns }, (_, column) => row * 8 + column),
+    // The board always stays 6 columns wide. It starts with 4 active rows;
+    // a completely filled row unlocks the next one, up to all 6 rows.
+    const emptyCells = Array.from({ length: bonusRows }, (_, row) =>
+      Array.from({ length: 6 }, (_, column) => row * 6 + column),
     ).flat().filter((index) => nextBoard[index] === null);
     let hits = 0;
 
@@ -130,7 +130,7 @@ function App() {
     // Stop the shared respin in a sweeping wave: left-to-right columns,
     // top-to-bottom within each column. Each landed multiplier locks with a beat.
     const stopOrder = [...emptyCells].sort((a, b) =>
-      (a % 8) - (b % 8) || Math.floor(a / 8) - Math.floor(b / 8),
+      (a % 6) - (b % 6) || Math.floor(a / 6) - Math.floor(b / 6),
     );
     const rollingAtStop = { ...rolling };
     const revealedBoard = [...bonusBoard];
@@ -148,25 +148,22 @@ function App() {
     setBonusRollingCells({});
     if (hits > 0) await wait(480);
 
-    // A completely filled column unlocks one additional column, up to eight.
-    let nextColumns = bonusColumns;
-    for (let column = 0; column < bonusColumns; column += 1) {
-      const columnFilled = Array.from({ length: 6 }, (_, row) =>
-        nextBoard[row * 8 + column] !== null,
+    // Filling the active bottom row unlocks one more row, up to six.
+    let nextRows = bonusRows;
+    if (nextRows < 6) {
+      const bottomRowFilled = Array.from({ length: 6 }, (_, column) =>
+        nextBoard[(nextRows - 1) * 6 + column] !== null,
       ).every(Boolean);
-      if (columnFilled && nextColumns < 8) {
-        nextColumns += 1;
-        break;
+      if (bottomRowFilled) {
+        nextRows += 1;
+        setBonusRows(nextRows);
+        await wait(650);
       }
-    }
-    if (nextColumns !== bonusColumns) {
-      setBonusColumns(nextColumns);
-      await wait(550);
     }
 
     const nextTotal = nextBoard.reduce<number>((sum, value) => sum + (value ?? 0), 0);
     const nextLives = hits > 0 ? 3 : bonusLives - 1;
-    const fullBoard = nextColumns === 8 && nextBoard.every((value) => value !== null);
+    const fullBoard = nextRows === 6 && nextBoard.every((value) => value !== null);
     const ended = fullBoard || nextLives <= 0;
 
     setBonusTotal(nextTotal);
@@ -409,7 +406,7 @@ function App() {
                   <div className="bonus-intro-rules">
                     <p><strong>3 RESPINS</strong> Start with three respins. Any new multiplier restores all three.</p>
                     <p><strong>HOLD & COLLECT</strong> Landed multipliers stay on the board and add together.</p>
-                    <p><strong>EXPAND THE BOARD</strong> Fill a complete column to unlock another column, up to eight.</p>
+                    <p><strong>EXPAND THE BOARD</strong> Fill a complete row to unlock another row, up to six.</p>
                     <p><strong>END & MAX WIN</strong> Three empty respins end the bonus. Maximum payout: 5000× your bet.</p>
                   </div>
                   <button className="bonus-start-button" onClick={beginBonus}>
@@ -422,15 +419,14 @@ function App() {
             ) : (
             <section className="game-card bonus-game-card">
               <div className="board-layout bonus-board-layout">
-                <div className="bonus-board" aria-label={`6 rows by ${bonusColumns} columns multiplier board`}>
-                  {Array.from({ length: bonusColumns * 6 }, (_, visibleIndex) => {
-                    const row = Math.floor(visibleIndex / bonusColumns);
-                    const column = visibleIndex % bonusColumns;
-                    const index = row * 8 + column;
+                <div className="bonus-board" aria-label={`${bonusRows} active rows out of 6, 6 columns`}>
+                  {Array.from({ length: 36 }, (_, index) => {
+                    const row = Math.floor(index / 6);
                     const value = bonusBoard[index];
+                    const locked = row >= bonusRows;
                     return (
                       <div
-                        className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""}`}
+                        className={`bonus-tile ${value !== null ? "is-filled" : ""} ${bonusRollingCells[index] !== undefined ? "is-rolling" : ""} ${locked ? "is-locked" : ""} ${row === bonusRows ? "is-next-row" : ""}`}
                         key={index}
                         style={{ "--bonus-delay": "0ms" } as CSSProperties}
                       >

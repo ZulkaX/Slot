@@ -2359,3 +2359,18 @@ button { font: inherit; }
     animation-duration: 1ms !important;
   }
 }
+
+/* Bonus starts with four active rows while preserving the full 6x6 board footprint. */
+.bonus-board { grid-template-columns: repeat(6,minmax(0,1fr)) !important; grid-template-rows: repeat(6,minmax(0,1fr)) !important; }
+.bonus-tile.is-locked {
+  opacity: .38;
+  border-style: dashed;
+  border-color: rgba(194,164,235,.13);
+  background: linear-gradient(145deg,rgba(18,14,34,.34),rgba(7,8,22,.42)) !important;
+  box-shadow: inset 0 0 14px rgba(0,0,0,.2);
+}
+.bonus-tile.is-next-row:not(.is-filled) {
+  border-color: rgba(190,145,255,.32);
+  box-shadow: inset 0 0 13px rgba(166,100,255,.07);
+}
+.bonus-tile.is-locked img { display:none; }

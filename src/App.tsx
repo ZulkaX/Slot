@@ -450,7 +450,7 @@ function App() {
                         {locked ? (
                           <div className="bonus-lock-content" aria-label={`Unlock row with ${row === 4 ? 6 : 12} collected multipliers`}>
                             <span className="bonus-lock-icon" aria-hidden="true">🔒</span>
-                            {column === 0 && (
+                            {index % 6 === 0 && (
                               <span className="bonus-lock-progress">
                                 {Math.max(0, (row === 4 ? 6 : 12) - bonusBoard.filter((item) => item !== null).length)} MORE
                               </span>

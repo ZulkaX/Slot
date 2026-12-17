@@ -2374,3 +2374,75 @@ button { font: inherit; }
   box-shadow: inset 0 0 13px rgba(166,100,255,.07);
 }
 .bonus-tile.is-locked img { display:none; }
+
+/* Slower, smoother hold-and-respin motion with a longer anticipation phase. */
+.bonus-tile .bonus-roll-art {
+  animation: crystalSmoothReel 360ms linear infinite !important;
+  filter: blur(.25px) drop-shadow(0 0 8px rgba(190,110,255,.7)) !important;
+  will-change: transform, filter;
+}
+@keyframes crystalSmoothReel {
+  0% { transform: translate3d(-50%,-145%,0) scale(.96); filter: blur(1.05px) brightness(1.08); }
+  48% { transform: translate3d(-50%,-50%,0) scale(1); filter: blur(.15px) brightness(1.22); }
+  100% { transform: translate3d(-50%,45%,0) scale(.96); filter: blur(1.05px) brightness(1.08); }
+}
+.bonus-tile.is-rolling {
+  transition: box-shadow 260ms ease, border-color 260ms ease, background 260ms ease;
+  box-shadow: inset 0 0 25px rgba(196,126,255,.3), 0 0 12px rgba(196,126,255,.22);
+}
+.bonus-tile.is-filled {
+  animation: crystalMultiplierBounce 760ms cubic-bezier(.16,.9,.22,1.18) both !important;
+}
+.bonus-tile.is-filled img:not(.bonus-roll-art) {
+  animation: crystalMultiplierImageBounce 760ms cubic-bezier(.16,.9,.22,1.18) both !important;
+}
+.bonus-result-backdrop.is-max-win {
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255,215,132,.34), transparent 48%), radial-gradient(ellipse at 50% 50%, rgba(163,91,255,.35), transparent 68%), rgba(5,4,18,.9) !important;
+  animation: maxWinBackdrop 1500ms ease-out both;
+}
+.bonus-result-backdrop.is-max-win::before,
+.bonus-result-backdrop.is-max-win::after {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.bonus-result-backdrop.is-max-win::before {
+  background: repeating-conic-gradient(from 0deg, transparent 0deg 9deg, rgba(255,225,157,.22) 10deg 11deg, transparent 12deg 20deg);
+  animation: maxWinRays 22s linear infinite;
+  mask-image: radial-gradient(circle, #000 0 12%, transparent 68%);
+}
+.bonus-result-backdrop.is-max-win::after {
+  inset: 8%;
+  border: 1px solid rgba(255,222,154,.5);
+  box-shadow: 0 0 35px rgba(255,207,112,.45), inset 0 0 35px rgba(190,120,255,.24);
+  animation: maxWinRing 3.2s ease-out infinite;
+}
+.bonus-result-backdrop.is-max-win .bonus-result-panel {
+  position: relative; z-index: 1;
+  border-color: rgba(255,220,147,.82);
+  background: linear-gradient(145deg,rgba(49,30,75,.96),rgba(12,9,29,.97) 60%,rgba(74,42,82,.94));
+  box-shadow: 0 0 28px rgba(255,205,115,.32), 0 0 95px rgba(178,106,255,.36), inset 0 1px rgba(255,255,255,.2);
+  animation: maxWinPanel 1500ms cubic-bezier(.16,.86,.22,1.15) both;
+}
+.bonus-result-backdrop.is-max-win .bonus-intro-kicker { color:#ffe8ad; text-shadow:0 0 18px rgba(255,216,135,.8); animation:maxWinGlow 1.8s ease-in-out infinite alternate; }
+.bonus-result-backdrop.is-max-win h2 { color:#ffe4a3; text-shadow:0 0 12px rgba(255,211,119,.75),0 0 36px rgba(202,139,255,.7); animation:maxWinTitle 2.2s ease-in-out infinite alternate; }
+.bonus-result-backdrop.is-max-win .bonus-final-amount { color:#fff0c1; text-shadow:0 0 14px rgba(255,222,142,.9),0 0 42px rgba(255,187,94,.8); animation:maxWinAmount 1.6s ease-in-out infinite alternate; }
+.bonus-result-backdrop.is-max-win .bonus-final-multiplier { color:#f0c5ff; letter-spacing:.22em; }
+@keyframes maxWinBackdrop { from { opacity:0; backdrop-filter:blur(0); } to { opacity:1; backdrop-filter:blur(8px); } }
+@keyframes maxWinRays { to { transform:rotate(360deg); } }
+@keyframes maxWinRing { 0% { transform:scale(.82); opacity:.15; } 55% { opacity:.8; } 100% { transform:scale(1.12); opacity:0; } }
+@keyframes maxWinPanel { 0% { opacity:0; transform:translateY(34px) scale(.72); filter:blur(12px); } 65% { opacity:1; transform:translateY(-5px) scale(1.025); filter:blur(0); } 100% { transform:translateY(0) scale(1); } }
+@keyframes maxWinGlow { from { filter:brightness(.9); } to { filter:brightness(1.45); } }
+@keyframes maxWinTitle { from { transform:scale(1); } to { transform:scale(1.035); } }
+@keyframes maxWinAmount { from { transform:scale(1); } to { transform:scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .bonus-tile .bonus-roll-art, .bonus-tile.is-filled,
+  .bonus-result-backdrop.is-max-win, .bonus-result-backdrop.is-max-win::before,
+  .bonus-result-backdrop.is-max-win::after, .bonus-result-backdrop.is-max-win .bonus-result-panel,
+  .bonus-result-backdrop.is-max-win h2, .bonus-result-backdrop.is-max-win .bonus-final-amount {
+    animation-duration:1ms !important; animation-iteration-count:1 !important;
+  }
+}

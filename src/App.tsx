@@ -43,6 +43,7 @@ function App() {
   const [bonusTotal, setBonusTotal] = useState(0);
   const [bonusBet, setBonusBet] = useState(0);
   const [bonusEnding, setBonusEnding] = useState(false);
+  const [bonusMaxWin, setBonusMaxWin] = useState(false);
   const [bonusRollingCells, setBonusRollingCells] = useState<Record<number, number>>({});
 
   const symbolById = useMemo(
@@ -59,6 +60,7 @@ function App() {
     setBonusFinalWin(0);
     setBonusBet(triggerBet);
     setBonusEnding(false);
+    setBonusMaxWin(false);
     setBonusBusy(false);
     setBonusIntro(true);
     setBonusExiting(false);
@@ -117,8 +119,8 @@ function App() {
 
     setBonusWave((value) => value + 1);
     setBonusRollingCells(rolling);
-    for (let tick = 0; tick < 10; tick += 1) {
-      await wait(135);
+    for (let tick = 0; tick < 14; tick += 1) {
+      await wait(165);
       const nextRolling: Record<number, number> = {};
       emptyCells.forEach((index) => {
         if (nextBoard[index] === null || rolling[index] !== undefined) {
@@ -140,13 +142,13 @@ function App() {
       if (nextBoard[index] !== null) {
         revealedBoard[index] = nextBoard[index];
         setBonusBoard([...revealedBoard]);
-        await wait(210);
+        await wait(285);
       } else {
-        await wait(62);
+        await wait(105);
       }
     }
     setBonusRollingCells({});
-    if (hits > 0) await wait(480);
+    if (hits > 0) await wait(700);
 
     // Filling the active bottom row unlocks one more row, up to six.
     let nextRows = bonusRows;
@@ -170,8 +172,9 @@ function App() {
     setBonusLives(nextLives);
     if (ended) {
       const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
+      setBonusMaxWin(fullBoard);
       setBonusEnding(true);
-      await wait(1900);
+      await wait(fullBoard ? 2600 : 1900);
       setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
       const finalWin = Number((bonusBet * payoutMultiplier).toFixed(2));
       setLastWin(finalWin);
@@ -470,13 +473,13 @@ function App() {
             </section>
             )}
             {bonusEnding && (
-              <div className="bonus-result-backdrop">
+              <div className={`bonus-result-backdrop ${bonusMaxWin ? "is-max-win" : ""}`}>
                 <div className="bonus-result-panel">
                   <div className="bonus-intro-kicker"><Sparkles size={16} /> CRYSTAL KINGDOM</div>
-                  <h2>BONUS COMPLETE</h2>
-                  <p>YOUR TOTAL WIN</p>
+                  <h2>{bonusMaxWin ? "CRYSTAL KINGDOM JACKPOT!" : "BONUS COMPLETE"}</h2>
+                  <p>{bonusMaxWin ? "MAXIMUM WIN UNLOCKED" : "YOUR TOTAL WIN"}</p>
                   <strong className="bonus-final-amount">{money(bonusFinalWin)}</strong>
-                  <span className="bonus-final-multiplier">{Math.min(5000, bonusTotal)}× MULTIPLIER</span>
+                  <span className="bonus-final-multiplier">{bonusMaxWin ? "5000× MAX WIN" : String(Math.min(5000, bonusTotal)) + "× MULTIPLIER"}</span>
                   <button className="bonus-start-button" onClick={() => {
                     setBonusExiting(true);
                     window.setTimeout(() => {

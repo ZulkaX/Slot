@@ -3,6 +3,7 @@ import { AudioLines, CircleHelp, Coins, Sparkles, Volume2, VolumeX } from "lucid
 import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } from "./game";
 import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET } from "./visuals/assets";
 import { GAME_SETTINGS } from "./config/gameConfig";
+import { PAYTABLE } from "./math/paytable";
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
@@ -109,28 +110,14 @@ function App() {
     <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
-      <header className="topbar">
-        <a className="brand" href="#" aria-label="SLOT avaleht">
-          <span className="brand-mark">S</span>
-          <span>SLOT<span className="brand-dot">.</span></span>
-        </a>
-        <div className="topbar-center"><span className="live-dot" /> DEMO MODE <span className="topbar-divider">/</span> 6×6 WAYS</div>
-        <button className="icon-button" onClick={() => setShowPaytable((value) => !value)} aria-label="Mänguinfo">
-          <CircleHelp size={18} />
-        </button>
-      </header>
-
-      <section className="hero">
-        <div className="eyebrow"><Sparkles size={13} /> THE WAYS OF FORTUNE</div>
-        <h1>Find your <span>fortune.</span></h1>
-        <p>Kuus rulli. Kuus rida. Piiramatud võimalused.</p>
-      </section>
-
       <section className="game-card">
         <div className="game-meta">
           <div><span className="meta-label">MÄNGULAUD</span><strong>6 × 6</strong></div>
           <div className="ways-indicator"><span className="ways-number">46 656</span><span className="meta-label">VÕIMALIKKU TEED</span></div>
           <div className="vol-control">
+            <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Sümbolite väärtused" title="Sümbolite väärtused">
+              <CircleHelp size={18} />
+            </button>
             <button className="icon-button subtle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Lülita heli sisse" : "Lülita heli välja"}>
               {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
             </button>
@@ -204,32 +191,34 @@ function App() {
         </div>
       </section>
 
-      <section className="symbol-legend">
-        <div className="legend-heading"><span>MAKSESÜMBOLID</span><span>11 SÜMBOLIT + WILD</span></div>
-        <div className="legend-list">
-          {SYMBOLS.map((symbol) => (
-            <div className={`legend-item ${symbol.tier}`} key={symbol.id}>
-              <img className="legend-art" src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt="" loading="lazy" />
-              <span>{symbol.name}</span>
-              {symbol.tier === "wild" && <small>2×–5×</small>}
-            </div>
-          ))}
-          <div className="legend-item scatter-legend">
-            <img className="legend-art" src={`/assets/${SCATTER_ASSET}`} alt="" loading="lazy" />
-            <span>SCATTER</span>
-          </div>
-        </div>
-      </section>
-
       {showPaytable && (
         <div className="modal-backdrop" onClick={() => setShowPaytable(false)}>
           <section className="paytable-modal" onClick={(event) => event.stopPropagation()}>
             <button className="modal-close" onClick={() => setShowPaytable(false)}>×</button>
-            <div className="eyebrow"><Sparkles size={13} /> MÄNGUINFO</div>
-            <h2>Võidumehaanika</h2>
-            <p>Võidud tekivad, kui sama sümbol või seda asendav Wild ilmub vähemalt kolmel järjestikusel rullil, alustades vasakult esimesest rullist. Iga sobiv positsioon loob täiendava võidutee.</p>
-            <p>Wild asendab kõiki tavalisi sümboleid ja kannab juhuslikku kordajat 2×, 3×, 4× või 5×. Wildide kordajad korrutatakse iga vastava võidutee puhul kokku. SCATTER on eraldi boonusmärk.</p>
-            <p className="modal-note">Tegemist on mängitava demoga. Väljamaksetabel ja sümbolite kaalud on prototüübi algseaded ning neid saab hiljem muuta.</p>
+            <div className="eyebrow"><Sparkles size={13} /> VÄLJAMAKSED</div>
+            <h2>Sümbolite väärtused</h2>
+            <p className="paytable-intro">Võidud on näidatud panuse kordajatena. Sümbolid maksavad alates 3 samast sümbolist järjest vasakult paremale.</p>
+            <div className="paytable-scroll">
+              <table className="paytable-table">
+                <thead><tr><th>SÜMBOL</th><th>3×</th><th>4×</th><th>5×</th><th>6×</th></tr></thead>
+                <tbody>
+                  {SYMBOLS.filter((symbol) => symbol.id !== "wild").map((symbol) => {
+                    const values = PAYTABLE[symbol.id];
+                    return (
+                      <tr key={symbol.id}>
+                        <td className="paytable-symbol"><img src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt="" /><span>{symbol.name}</span></td>
+                        {[3, 4, 5, 6].map((count) => <td key={count}>{values?.[count] ?? "—"}×</td>)}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="paytable-specials">
+              <div><img src={`/assets/${ASSET_BY_ID.wild}`} alt="" /><span><strong>WILD</strong><small>Asendab teisi sümboleid · kordaja 2×–5×</small></span></div>
+              <div><img src={`/assets/${SCATTER_ASSET}`} alt="" /><span><strong>SCATTER</strong><small>Boonussümbol</small></span></div>
+            </div>
+            <p className="modal-note">Väärtused on panuse kordajad. Wildi kordajad rakenduvad võidule vastavalt mängumehaanikale.</p>
           </section>
         </div>
       )}

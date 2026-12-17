@@ -429,3 +429,61 @@ button { font: inherit; }
   .reels-wrap { height: 48svh; min-height: 220px; }
   .symbol-legend { display: none; }
 }
+
+
+/* Minimal top area: focus the full viewport on the reels and controls. */
+.game-card {
+  width: min(850px, 100%);
+  margin: clamp(10px, 2.2vh, 22px) auto 0;
+}
+.game-meta { grid-template-columns: 1fr 1fr 1fr; }
+.vol-control { align-items: center; gap: 8px; }
+.info-button { color: var(--gold); }
+.paytable-modal {
+  max-height: min(88svh, 760px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.paytable-modal h2 { margin: 8px 0; }
+.paytable-intro { margin: 0 0 12px; }
+.paytable-scroll { overflow: auto; min-height: 0; }
+.paytable-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 11px 'DM Mono', monospace;
+  color: #e9dfef;
+}
+.paytable-table th {
+  position: sticky;
+  top: 0;
+  background: #211831;
+  color: #d7bd86;
+  font-size: 9px;
+  font-weight: 500;
+  padding: 8px 5px;
+  text-align: center;
+}
+.paytable-table td {
+  border-top: 1px solid #ffffff12;
+  padding: 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+.paytable-table td:first-child { text-align: left; }
+.paytable-symbol { display: flex; align-items: center; gap: 8px; font: 10px 'Manrope', sans-serif; }
+.paytable-symbol img { width: 32px; height: 32px; object-fit: contain; }
+.paytable-specials { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; }
+.paytable-specials > div { display: flex; align-items: center; gap: 7px; padding: 7px; border: 1px solid #ffffff16; border-radius: 7px; }
+.paytable-specials img { width: 36px; height: 36px; object-fit: contain; }
+.paytable-specials span { display: flex; flex-direction: column; gap: 3px; }
+.paytable-specials strong { color: #f2d89e; font: 10px 'DM Mono', monospace; }
+.paytable-specials small { color: #b7adbf; font-size: 9px; }
+.paytable-modal .modal-note { margin: 10px 0 0; padding-top: 8px; }
+@media (max-width: 600px) {
+  .game-card { margin-top: 8px; }
+  .paytable-modal { padding: 20px 14px; }
+  .paytable-symbol img { width: 27px; height: 27px; }
+  .paytable-symbol { font-size: 9px; }
+  .paytable-table { font-size: 10px; }
+}

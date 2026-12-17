@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { AudioLines, CircleHelp, Coins, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } from "./game";
-import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET } from "./visuals/assets";
+import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET, BONUS_BACKGROUND_ASSET, BONUS_MULTIPLIER_ASSETS } from "./visuals/assets";
 import { GAME_SETTINGS } from "./config/gameConfig";
 import { PAYTABLE } from "./math/paytable";
 
@@ -30,11 +30,75 @@ function App() {
   const [dropOffsets, setDropOffsets] = useState<Record<number, number>>({});
   const [muted, setMuted] = useState(true);
   const [showPaytable, setShowPaytable] = useState(false);
+  const [bonusActive, setBonusActive] = useState(false);
+  const [bonusBusy, setBonusBusy] = useState(false);
+  const [bonusBoard, setBonusBoard] = useState<Array<number | null>>(Array(36).fill(null));
+  const [bonusLives, setBonusLives] = useState(3);
+  const [bonusWave, setBonusWave] = useState(0);
+  const [bonusTotal, setBonusTotal] = useState(0);
+  const [bonusBet, setBonusBet] = useState(0);
+  const [bonusEnding, setBonusEnding] = useState(false);
 
   const symbolById = useMemo(
     () => new Map(SYMBOLS.map((symbol) => [symbol.id, symbol])),
     [],
   );
+
+  const startBonus = (triggerBet: number) => {
+    setBonusBoard(Array(36).fill(null));
+    setBonusLives(3);
+    setBonusWave(0);
+    setBonusTotal(0);
+    setBonusBet(triggerBet);
+    setBonusEnding(false);
+    setBonusBusy(false);
+    setBonusActive(true);
+  };
+
+  const pickBonusMultiplier = () => {
+    const values = [1, 2, 3, 5, 10, 25, 50, 100, 150, 250];
+    const weights = [35, 25, 15, 10, 7, 4, 2, 1.5, 0.4, 0.1];
+    let roll = Math.random() * 100;
+    for (let index = 0; index < values.length; index += 1) {
+      roll -= weights[index];
+      if (roll <= 0) return values[index];
+    }
+    return 1;
+  };
+
+  const runBonusWave = () => {
+    if (bonusBusy || !bonusActive || bonusEnding) return;
+    setBonusBusy(true);
+    const nextBoard = [...bonusBoard];
+    let hits = 0;
+    for (let index = 0; index < nextBoard.length; index += 1) {
+      if (nextBoard[index] === null && Math.random() < 0.01) {
+        nextBoard[index] = pickBonusMultiplier();
+        hits += 1;
+      }
+    }
+    const nextTotal = nextBoard.reduce<number>((sum, value) => sum + (value ?? 0), 0);
+    const nextLives = hits > 0 ? 3 : bonusLives - 1;
+    const fullBoard = nextBoard.every((value) => value !== null);
+    const ended = fullBoard || nextLives <= 0;
+    setBonusBoard(nextBoard);
+    setBonusTotal(nextTotal);
+    setBonusLives(nextLives);
+    setBonusWave((value) => value + 1);
+    if (ended) {
+      const payoutMultiplier = fullBoard ? 5000 : Math.min(5000, nextTotal);
+      setBonusEnding(true);
+      window.setTimeout(() => {
+        setBalance((value) => Number((value + bonusBet * payoutMultiplier).toFixed(2)));
+        setLastWin(Number((bonusBet * payoutMultiplier).toFixed(2)));
+        setBonusActive(false);
+        setBonusEnding(false);
+        setBonusBusy(false);
+      }, 1800);
+    } else {
+      window.setTimeout(() => setBonusBusy(false), 900);
+    }
+  };
 
   const runSpin = async () => {
     if (spinning || balance < bet) return;
@@ -48,6 +112,7 @@ function App() {
 
     const next = spinGame(bet);
     const openingGrid = next.cascades[0]?.grid ?? next.grid;
+    const scatterCount = openingGrid.flat().filter((cell) => cell.id === "scatter").length;
     setGrid(openingGrid);
     setTumblePhase("spin-drop");
     await wait(1900);
@@ -102,6 +167,7 @@ function App() {
     setGrid(next.grid);
     setResult(next);
     setSpinning(false);
+    if (scatterCount >= 3) startBonus(bet);
   };
 
   const adjustBet = (direction: -1 | 1) => {
@@ -219,6 +285,40 @@ function App() {
         </div>
       </section>
 
+
+      {bonusActive && (
+        <section className="bonus-overlay" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,5,20,.62), rgba(8,5,20,.84)), url("/assets/${BONUS_BACKGROUND_ASSET}")` }}>
+          <div className="bonus-panel">
+            <div className="bonus-eyebrow"><Sparkles size={14} /> MYSTIC CRYSTALS PRESENTS</div>
+            <h2>CRYSTAL <span>MULTIPLIER BONUS</span></h2>
+            <div className="bonus-lives"><span>LIVES</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong></div>
+            <div className="bonus-layout">
+              <div className="bonus-board" aria-label="6 by 6 multiplier board">
+                {bonusBoard.map((value, index) => (
+                  <div className={`bonus-tile ${value !== null ? "is-filled" : ""}`} key={index}>
+                    {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
+                  </div>
+                ))}
+              </div>
+              <aside className="bonus-stats">
+                <div><small>COLLECTED MULTIPLIER</small><strong>{bonusTotal}×</strong></div>
+                <div><small>BONUS WIN</small><strong>{money(Math.min(5000, bonusTotal) * bonusBet)}</strong></div>
+                <div className="bonus-max"><small>MAX WIN</small><strong>5000×</strong></div>
+                <div className="bonus-wave">WAVE {bonusWave}</div>
+              </aside>
+            </div>
+            <p className="bonus-instructions">New multipliers stay on the board. An empty wave costs one life; any new multiplier restores all 3 lives.</p>
+            {bonusEnding ? (
+              <div className="bonus-ending">{bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"} </div>
+            ) : (
+              <button className="bonus-reveal-button" onClick={runBonusWave} disabled={bonusBusy}>
+                {bonusBusy ? "REVEALING..." : "REVEAL NEXT WAVE"}
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
       {showPaytable && (
         <div className="modal-backdrop" onClick={() => setShowPaytable(false)}>
           <section className="paytable-modal rules-modal" onClick={(event) => event.stopPropagation()}>
@@ -230,7 +330,7 @@ function App() {
             </div>
             <div className="paytable-scroll">
               <div className="payout-grid">
-                {SYMBOLS.filter((symbol) => symbol.id !== "wild").map((symbol) => {
+                {SYMBOLS.filter((symbol) => symbol.id !== "wild" && symbol.id !== "scatter").map((symbol) => {
                   const values = PAYTABLE[symbol.id];
                   return (
                     <article className="payout-card" key={symbol.id}>

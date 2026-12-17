@@ -39,7 +39,7 @@ function countWaysAndMultiplier(grid: GameSymbol[][], symbol: SymbolId, reelCoun
 
 function evaluateWins(grid: GameSymbol[][], bet: number): Win[] {
   const wins: Win[] = [];
-  for (const symbol of SYMBOLS.filter((item) => item.tier !== "wild")) {
+  for (const symbol of SYMBOLS.filter((item) => item.tier !== "wild" && item.tier !== "scatter")) {
     let reels = 0;
     for (let column = 0; column < GAME_SETTINGS.columns; column += 1) {
       if (grid[column].some((cell) => cell.id === symbol.id || cell.id === "wild")) reels += 1;

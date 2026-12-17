@@ -4,7 +4,7 @@ export const SYMBOLS: {
   id: SymbolId;
   name: string;
   glyph: string;
-  tier: "high" | "low" | "wild";
+  tier: "high" | "low" | "wild" | "scatter";
   weight: number;
 }[] = [
   { id: "crown", name: "Amethyst", glyph: "♛", tier: "high", weight: 5 },
@@ -19,4 +19,5 @@ export const SYMBOLS: {
   { id: "ten", name: "Quartz", glyph: "10", tier: "low", weight: 12 },
   { id: "nine", name: "Amethyst Geode", glyph: "9", tier: "low", weight: 12 },
   { id: "wild", name: "WILD", glyph: "W", tier: "wild", weight: 3 },
+  { id: "scatter", name: "SCATTER", glyph: "✧", tier: "scatter", weight: 1 },
 ];

@@ -110,10 +110,13 @@ function App() {
     <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
+      <section className="game-heading" aria-label="Mängu pealkiri">
+        <div className="game-heading-kicker"><Sparkles size={14} /> KRISTALLIDE KUNINGRIIK</div>
+        <h1>MYSTIC <span>CRYSTALS</span></h1>
+      </section>
+
       <section className="game-card">
         <div className="game-meta">
-          <div><span className="meta-label">MÄNGULAUD</span><strong>6 × 6</strong></div>
-          <div className="ways-indicator"><span className="ways-number">46 656</span><span className="meta-label">VÕIMALIKKU TEED</span></div>
           <div className="vol-control">
             <button className="icon-button subtle info-button" onClick={() => setShowPaytable(true)} aria-label="Sümbolite väärtused" title="Sümbolite väärtused">
               <CircleHelp size={18} />

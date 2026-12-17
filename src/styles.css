@@ -487,3 +487,69 @@ button { font: inherit; }
   .paytable-symbol { font-size: 9px; }
   .paytable-table { font-size: 10px; }
 }
+
+
+/* Restore a clear game title and give the complete 6x6 board enough vertical room. */
+.game-heading {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin: clamp(8px, 1.6vh, 18px) auto clamp(12px, 2vh, 22px);
+}
+.game-heading-kicker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  color: #e8c17b;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .2em;
+}
+.game-heading h1 {
+  margin: 7px 0 0;
+  color: #fff8eb;
+  font: 800 clamp(27px, 3.7vw, 43px)/1 'Manrope', sans-serif;
+  letter-spacing: .12em;
+  text-shadow: 0 3px 24px rgba(13,8,31,.65), 0 0 28px rgba(177,130,255,.25);
+}
+.game-heading h1 span {
+  color: #e9c47f;
+}
+.game-card {
+  margin-top: 0;
+}
+.game-meta {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 3px 8px;
+}
+.vol-control { margin-left: auto; }
+@media (min-width: 601px) {
+  .reels-wrap {
+    height: min(67svh, 650px);
+    min-height: 540px;
+  }
+  .reels-grid, .reel-column { height: 100%; min-height: 0; }
+  .reel-column { grid-template-rows: repeat(6, minmax(0, 1fr)); }
+  .symbol-cell { min-height: 0; }
+}
+@media (max-height: 820px) and (min-width: 601px) {
+  .game-heading { margin: 5px auto 9px; }
+  .game-heading h1 { font-size: 30px; }
+  .game-heading-kicker { font-size: 8px; }
+  .reels-wrap { height: min(63svh, 570px); min-height: 450px; }
+}
+@media (max-width: 600px) {
+  .game-heading { margin: 8px auto 12px; }
+  .game-heading h1 { font-size: clamp(24px, 7vw, 34px); }
+  .game-heading-kicker { font-size: 8px; }
+  .game-meta { padding-bottom: 5px; }
+  .reels-wrap { height: min(66svh, 500px); min-height: 360px; }
+  .reels-grid, .reel-column { height: 100%; min-height: 0; }
+  .reel-column { grid-template-rows: repeat(6, minmax(0,1fr)); }
+  .symbol-cell { min-height: 0; }
+}
+@media (max-height: 700px) and (min-width: 601px) {
+  .game-heading { display: none; }
+  .reels-wrap { height: 58svh; min-height: 390px; }
+}

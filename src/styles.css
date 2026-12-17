@@ -1293,3 +1293,94 @@ button { font: inherit; }
   .board-layout > .side-controls .side-balance strong,
   .board-layout > .side-controls .side-bet .bet-stepper strong { font-size: 10px; }
 }
+
+
+/* Per-spin win history below the win/status display in the right console panel. */
+.win-history {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 100px;
+  max-height: 340px;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 2px 2px 6px;
+}
+.history-heading {
+  margin: 0 0 8px;
+  color: rgba(224,207,244,.62);
+  font: 8px 'DM Mono', monospace;
+  letter-spacing: .16em;
+  text-align: center;
+}
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(207,177,244,.35) transparent;
+}
+.history-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 5px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 6px;
+  background: rgba(255,255,255,.035);
+}
+.history-row img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+.history-symbol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.history-symbol strong {
+  overflow: hidden;
+  color: #eee5f7;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-symbol small {
+  color: rgba(220,207,235,.52);
+  font-size: 7px;
+}
+.history-row > b {
+  color: #f0d18f;
+  font: 600 9px 'DM Mono', monospace;
+  white-space: nowrap;
+}
+.history-empty {
+  padding: 14px 3px;
+  color: rgba(220,207,235,.42);
+  font-size: 8px;
+  line-height: 1.5;
+  text-align: center;
+}
+.history-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 8px 4px 0;
+  border-top: 1px solid rgba(255,255,255,.13);
+  color: rgba(220,207,235,.65);
+  font: 8px 'DM Mono', monospace;
+}
+.history-total strong { color: #f0d18f; font-size: 11px; }
+@media (max-width: 760px) {
+  .win-history { max-height: 240px; min-height: 76px; }
+  .history-row { grid-template-columns: 23px minmax(0,1fr) auto; gap: 4px; min-height: 32px; }
+  .history-row img { width: 22px; height: 22px; }
+  .history-symbol strong { font-size: 8px; }
+  .history-row > b { font-size: 8px; }
+}

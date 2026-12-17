@@ -21,6 +21,7 @@ function App() {
   const [bet, setBet] = useState<number>(GAME_SETTINGS.defaultBet);
   const [grid, setGrid] = useState(initialGrid);
   const [lastWin, setLastWin] = useState(0);
+  const [winHistory, setWinHistory] = useState<Array<{ symbol: SymbolId; payout: number; reels: number; ways: number }>>([]);
   const [result, setResult] = useState<SpinResult | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [cascadeCount, setCascadeCount] = useState(0);
@@ -40,6 +41,7 @@ function App() {
     setSpinning(true);
     setBalance((value) => Number((value - bet).toFixed(2)));
     setLastWin(0);
+    setWinHistory([]);
     setCascadeCount(0);
     setTumblePhase("idle");
     setResult(null);
@@ -64,6 +66,7 @@ function App() {
       setWinningCellIds(winningIds);
       setGrid(cascade.grid);
       setResult({ ...cascade, cascades: next.cascades });
+      setWinHistory((history) => [...history, ...cascade.wins.map((win) => ({ symbol: win.symbol, payout: win.payout, reels: win.reels, ways: win.ways }))]);
       setCascadeCount(index + 1);
       setTumblePhase("win");
       await wait(1050);
@@ -163,6 +166,34 @@ function App() {
               <>SEEKORD MITTE — PROOVI UUESTI</>
             ) : (
               <>VALMIS MÄNGIMA?</>
+            )}
+          </div>
+          <div className="win-history" aria-live="polite">
+            <div className="history-heading">SPINI VÕIDUD</div>
+            {winHistory.length > 0 ? (
+              <div className="history-list">
+                {winHistory.map((win, index) => {
+                  const symbol = symbolById.get(win.symbol);
+                  return (
+                    <div className="history-row" key={`${index}-${win.symbol}`}>
+                      <img src={`/assets/${ASSET_BY_ID[win.symbol]}`} alt="" />
+                      <span className="history-symbol">
+                        <strong>{symbol?.name ?? win.symbol}</strong>
+                        <small>{win.reels} rida · {win.ways} viisi</small>
+                      </span>
+                      <b>{money(win.payout)}</b>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="history-empty">{spinning ? "Ootan võite..." : "Võidud ilmuvad siia"}</div>
+            )}
+            {winHistory.length > 0 && (
+              <div className="history-total">
+                <span>KOKKU</span>
+                <strong>{money(winHistory.reduce((sum, win) => sum + win.payout, 0))}</strong>
+              </div>
             )}
           </div>
           <div className="balance-box side-balance">

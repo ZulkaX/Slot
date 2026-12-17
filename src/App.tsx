@@ -536,7 +536,8 @@ function App() {
             <div className="rules-heading">
               <div className="eyebrow"><Sparkles size={13} /> MYSTIC CRYSTALS</div>
               <h2>GAME RULES & PAYOUTS</h2>
-              <p>Wins pay from left to right across 4, 5 or 6 consecutive reels. Matching symbols and WILDs can form multiple ways. Amounts shown are in euros at your current bet, per winning way.</p>
+              <p>Match symbols from left to right across 4, 5 or 6 reels. WILDs substitute for regular symbols.</p>
+              <div className="payout-bet-note">PAYOUTS AT CURRENT BET <strong>{money(bet)}</strong></div>
             </div>
             <div className="paytable-scroll">
               <div className="payout-grid">
@@ -544,10 +545,12 @@ function App() {
                   const values = PAYTABLE[symbol.id];
                   return (
                     <article className="payout-card" key={symbol.id}>
-                      <img src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt={symbol.name} />
-                      <strong>{symbol.name}</strong>
+                      <div className="payout-symbol">
+                        <img src={`/assets/${ASSET_BY_ID[symbol.id]}`} alt={symbol.name} />
+                        <strong>{symbol.name}</strong>
+                      </div>
                       <div className="payout-lines">
-                        {[6, 5, 4].map((count) => (
+                        {[4, 5, 6].map((count) => (
                           <span key={count}><b>{count} REELS</b><em>{values?.[count] !== undefined ? money(bet * values[count]) : "—"}</em></span>
                         ))}
                       </div>

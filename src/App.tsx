@@ -98,7 +98,6 @@ function App() {
     }
     setTumblePhase("idle");
     setWinningCellIds(new Set());
-    setActiveWinBadges([]);
     setDropOffsets({});
     setGrid(next.grid);
     setResult(next);

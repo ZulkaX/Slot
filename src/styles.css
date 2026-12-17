@@ -2259,3 +2259,41 @@ button { font: inherit; }
   .bonus-buy-button small { font-size: 7px; }
   .bonus-panel-label, .bonus-wave { font-size: 7px; letter-spacing: .025em; }
 }
+
+/* Improve button legibility in the narrow side panel. */
+.side-spin .spin-caption {
+  font-size: 17px !important;
+  line-height: 1.15;
+  letter-spacing: .16em;
+  font-weight: 900;
+}
+.bonus-side-controls .bonus-reveal-button .spin-caption {
+  font-size: 16px !important;
+}
+.bonus-buy-button {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  min-height: 48px;
+  padding: 8px 10px;
+}
+.bonus-buy-button span {
+  font-size: 9px;
+  text-align: left;
+  white-space: nowrap;
+}
+.bonus-buy-button small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffe0a2;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .side-spin .spin-caption { font-size: 15px !important; }
+  .bonus-side-controls .bonus-reveal-button .spin-caption { font-size: 14px !important; }
+  .bonus-buy-button { min-height: 46px; padding: 7px 8px; }
+  .bonus-buy-button span { font-size: 8px; }
+  .bonus-buy-button small { font-size: 10px; }
+}

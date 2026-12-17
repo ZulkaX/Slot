@@ -361,7 +361,6 @@ function App() {
             title={`Buy the bonus for ${money(bet * 100)}`}
           >
             <span>BUY BONUS</span>
-            <strong>100× BET</strong>
             <small>{money(bet * 100)}</small>
           </button>
           <div className="bet-control side-bet">

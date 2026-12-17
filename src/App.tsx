@@ -1,23 +1,8 @@
 import { useMemo, useState } from "react";
 import { AudioLines, CircleHelp, Coins, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { SYMBOLS, spinGame, type GameSymbol, type SpinResult, type SymbolId } from "./game";
-
-const ASSET_BY_ID: Record<SymbolId, string> = {
-  crown: "01_amethyst_high.webp",
-  diamond: "02_sapphire_high.webp",
-  ruby: "03_ruby_high.webp",
-  sapphire: "04_emerald_high.webp",
-  amethyst: "05_citrine_high.webp",
-  ace: "06_blue_gem_low.webp",
-  king: "07_red_gem_low.webp",
-  queen: "08_green_gem_low.webp",
-  jack: "09_citrine_low.webp",
-  ten: "10_clear_quartz_low.webp",
-  nine: "11_amethyst_geode_low.webp",
-  wild: "Glowing Wild Purple Crystal Emblem.webp",
-};
-const SCATTER_ASSET = "Glowing Crystal Scatter Emblem.webp";
-const BACKGROUND_ASSET = "Mystic Crystal Cave Backdrop.webp";
+import { ASSET_BY_ID, SCATTER_ASSET, BACKGROUND_ASSET } from "./visuals/assets";
+import { GAME_SETTINGS } from "./config/gameConfig";
 
 const money = (value: number) =>
   new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR" }).format(value);
@@ -29,8 +14,8 @@ const initialGrid: GameSymbol[][] = Array.from({ length: 6 }, (_, col) =>
 );
 
 function App() {
-  const [balance, setBalance] = useState(100);
-  const [bet, setBet] = useState(0.2);
+  const [balance, setBalance] = useState(GAME_SETTINGS.startingBalance);
+  const [bet, setBet] = useState(GAME_SETTINGS.defaultBet);
   const [grid, setGrid] = useState(initialGrid);
   const [lastWin, setLastWin] = useState(0);
   const [result, setResult] = useState<SpinResult | null>(null);
@@ -61,7 +46,7 @@ function App() {
   };
 
   const adjustBet = (direction: -1 | 1) => {
-    const next = Math.min(5, Math.max(0.2, Number((bet + direction * 0.2).toFixed(2))));
+    const next = Math.min(GAME_SETTINGS.maxBet, Math.max(GAME_SETTINGS.minBet, Number((bet + GAME_SETTINGS.betStep).toFixed(2))));
     setBet(next);
   };
 
@@ -139,9 +124,9 @@ function App() {
           <div className="bet-control">
             <span className="control-label">PANUS</span>
             <div className="bet-stepper">
-              <button onClick={() => adjustBet(-1)} disabled={spinning || bet <= 0.2}>−</button>
+              <button onClick={() => adjustBet(-1)} disabled={spinning || bet <= GAME_SETTINGS.minBet}>−</button>
               <strong>{money(bet)}</strong>
-              <button onClick={() => adjustBet(1)} disabled={spinning || bet >= 5}>+</button>
+              <button onClick={() => adjustBet(1)} disabled={spinning || bet >= GAME_SETTINGS.maxBet}>+</button>
             </div>
             <span className="bet-range">0,20 € — 5,00 €</span>
           </div>

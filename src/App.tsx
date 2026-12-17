@@ -351,7 +351,7 @@ function App() {
           <button className="spin-button side-spin" onClick={runSpin} disabled={spinning || balance < bet}>
             <span className="spin-inner">
               <span className="spin-caption">{spinning ? "SPINNING" : "SPIN"}</span>
-              <strong>{spinning ? "..." : "SPIN"}</strong>
+              <strong>{spinning ? "..." : ""}</strong>
             </span>
           </button>
           <button
@@ -443,8 +443,8 @@ function App() {
                 </div>
                 <aside className="side-controls bonus-side-controls">
                   <div className="side-topbar bonus-topbar">
-                    <span className="bonus-panel-label">HOLD & RESPIN</span>
-                    <span className="bonus-wave">RESPIN {bonusWave}</span>
+                    <span className="bonus-panel-label">CRYSTAL BONUS</span>
+                    <span className="bonus-wave">ROUND {bonusWave}</span>
                   </div>
                   <div className="result-strip side-result bonus-lives">
                     <span>RESPINS LEFT</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong>
@@ -464,11 +464,10 @@ function App() {
                     <button className="spin-button side-spin bonus-reveal-button" onClick={runBonusWave} disabled={bonusBusy}>
                       <span className="spin-inner">
                         <span className="spin-caption">{bonusBusy ? "RESPINNING" : "RESPIN"}</span>
-                        <strong>{bonusBusy ? "..." : "SPIN"}</strong>
+                        <strong>{bonusBusy ? "..." : ""}</strong>
                       </span>
                     </button>
                   )}
-                  <div className="bonus-instructions">Landed multipliers lock in place. Any hit restores all 3 respins; three empty respins end the bonus. Full columns unlock up to 2 extra columns.</div>
                 </aside>
               </div>
             </section>

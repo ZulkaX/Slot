@@ -2202,3 +2202,60 @@ button { font: inherit; }
     max-height: clamp(150px, 20vh, 220px);
   }
 }
+
+/* Compact, distinctive bonus-buy control for the narrow mobile side panel. */
+.bonus-buy-button {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-items: start;
+  column-gap: 6px;
+  row-gap: 2px;
+  min-height: 48px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255,218,153,.72);
+  border-radius: 12px;
+  background: linear-gradient(115deg,rgba(74,38,103,.98),rgba(35,21,59,.98) 62%,rgba(105,65,112,.95));
+  box-shadow: inset 0 1px rgba(255,255,255,.15), 0 0 12px rgba(194,145,255,.14);
+}
+.bonus-buy-button span {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  color: #fff0d0;
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-align: left;
+}
+.bonus-buy-button strong {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.bonus-buy-button small {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  font-size: 8px;
+}
+.bonus-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.bonus-panel-label { white-space: nowrap; font-size: 8px; letter-spacing: .08em; }
+.bonus-wave { white-space: nowrap; font-size: 8px; letter-spacing: .06em; }
+.bonus-side-controls .bonus-instructions { display: none !important; }
+.bonus-reveal-button .spin-inner { gap: 0 !important; }
+.bonus-reveal-button .spin-inner strong:empty,
+.side-spin .spin-inner strong:empty { display: none; }
+@media (max-width: 760px) {
+  .bonus-buy-button { min-height: 44px; padding: 6px 6px; column-gap: 3px; }
+  .bonus-buy-button span { font-size: 7px; }
+  .bonus-buy-button strong { font-size: 8px; }
+  .bonus-buy-button small { font-size: 7px; }
+  .bonus-panel-label, .bonus-wave { font-size: 7px; letter-spacing: .025em; }
+}

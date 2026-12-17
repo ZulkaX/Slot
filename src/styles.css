@@ -3007,3 +3007,92 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .app-shell::before, .app-shell::after, .ambient { animation: none !important; }
 }
+
+
+/* Stronger, clearly visible crystal sparkles across the base game and bonus backdrop. */
+.app-shell::before {
+  opacity: .76;
+  background-image:
+    radial-gradient(circle, rgba(255,235,184,1) 0 1.7px, rgba(255,213,143,.55) 2.5px, transparent 7px),
+    radial-gradient(circle, rgba(211,178,255,1) 0 1.6px, rgba(177,130,255,.48) 2.5px, transparent 7px),
+    radial-gradient(circle, rgba(255,245,218,.95) 0 1.5px, transparent 6px),
+    radial-gradient(circle, rgba(183,220,255,.95) 0 1.5px, transparent 6px),
+    radial-gradient(circle, rgba(255,210,139,.95) 0 1.7px, transparent 7px);
+  background-size: 145px 185px, 190px 220px, 250px 230px, 220px 280px, 300px 250px;
+  filter: drop-shadow(0 0 5px rgba(255,220,164,.75));
+}
+.app-shell::after {
+  opacity: .48;
+  filter: drop-shadow(0 0 7px rgba(198,158,255,.8));
+}
+@keyframes ambientSparkleDrift {
+  0% { opacity: .42; background-position: 8% 18%, 88% 26%, 23% 78%, 76% 84%, 53% 48%; }
+  50% { opacity: .86; }
+  100% { opacity: .52; background-position: 13% 22%, 83% 31%, 27% 73%, 71% 79%, 58% 53%; }
+}
+@keyframes ambientSparklePulse {
+  0%, 100% { opacity: .28; }
+  45% { opacity: .62; }
+  70% { opacity: .38; }
+}
+
+/* The bonus has its own brighter floating crystal dust, above its background and below UI. */
+.bonus-overlay {
+  isolation: isolate;
+}
+.bonus-overlay::before,
+.bonus-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+  mix-blend-mode: screen;
+}
+.bonus-overlay::before {
+  opacity: .68;
+  background-image:
+    radial-gradient(circle, rgba(255,226,164,1) 0 1.8px, rgba(255,195,112,.42) 2.8px, transparent 8px),
+    radial-gradient(circle, rgba(208,170,255,.98) 0 1.6px, rgba(173,123,255,.42) 2.8px, transparent 8px),
+    radial-gradient(circle, rgba(190,224,255,.9) 0 1.4px, transparent 6px);
+  background-size: 165px 190px, 215px 235px, 285px 270px;
+  background-position: 12px 20px, 75px 95px, 130px 40px;
+  filter: drop-shadow(0 0 6px rgba(255,218,156,.7));
+  animation: bonusCrystalDrift 18s ease-in-out infinite alternate;
+}
+.bonus-overlay::after {
+  opacity: .42;
+  background-image:
+    radial-gradient(circle, rgba(255,244,215,1) 0 1.3px, transparent 5px),
+    radial-gradient(circle, rgba(190,157,255,.95) 0 1.3px, transparent 5px);
+  background-size: 125px 145px, 175px 185px;
+  background-position: 45px 60px, 95px 15px;
+  animation: bonusCrystalPulse 5.5s ease-in-out infinite;
+}
+.bonus-shell {
+  position: relative;
+  z-index: 1;
+}
+.bonus-side-controls .bonus-turbo-toggle {
+  width: min(100%, 150px);
+  min-height: 34px;
+  margin: 8px auto 0;
+  font-size: 9px;
+  letter-spacing: .1em;
+  border-color: rgba(255,211,132,.36);
+}
+.bonus-side-controls .bonus-turbo-toggle.is-active {
+  box-shadow: 0 0 18px rgba(255,205,122,.24), 0 0 28px rgba(174,122,255,.18);
+}
+@keyframes bonusCrystalDrift {
+  from { background-position: 12px 20px, 75px 95px, 130px 40px; opacity: .42; }
+  to { background-position: 55px 58px, 35px 48px, 170px 85px; opacity: .82; }
+}
+@keyframes bonusCrystalPulse {
+  0%,100% { opacity: .2; }
+  50% { opacity: .58; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bonus-overlay::before, .bonus-overlay::after { animation: none !important; }
+}

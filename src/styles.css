@@ -58,7 +58,7 @@ button { font: inherit; }
 .wild-mult { position: absolute; top: 3px; right: 4px; font: 7px 'DM Mono', monospace; color: #fff2ca; }
 .win-cell { outline: 1px solid #ffe3a2; box-shadow: 0 0 15px #f5c66c80, inset 0 0 18px #f5c66c30; }
 .reel-glow { pointer-events: none; position: absolute; inset: 0; background: linear-gradient(90deg, #f3c87508, transparent 20%, transparent 80%, #a879ff08); }
-.is-spinning .symbol-cell { animation: reelPulse .22s ease-in-out infinite alternate; }
+.is-spinning .symbol-cell { animation: reelPulse .65s ease-in-out infinite alternate; }
 @keyframes reelPulse { from { transform: translateY(-2px); filter: brightness(.8); } to { transform: translateY(2px); filter: brightness(1.2); } }
 .result-strip { height: 37px; display: flex; justify-content: center; align-items: center; gap: 9px; font-size: 9px; color: #a79ab8; }
 .result-strip strong { color: var(--gold); font: 500 13px 'DM Mono', monospace; }
@@ -189,14 +189,14 @@ button { font: inherit; }
 
 /* Smooth win -> clear -> tumble sequence */
 .symbol-cell { transform: translate3d(0,0,0); backface-visibility: hidden; will-change: transform, opacity, filter; }
-.is-winning .symbol-cell.win-cell { z-index: 2; animation: crystalWin 440ms cubic-bezier(.2,.8,.25,1) both; }
-.is-winning .symbol-cell.win-cell .symbol-art { animation: crystalShine 440ms ease-in-out both; }
+.is-winning .symbol-cell.win-cell { z-index: 2; animation: crystalWin 1250ms cubic-bezier(.2,.72,.22,1) both; }
+.is-winning .symbol-cell.win-cell .symbol-art { animation: crystalShine 1250ms ease-in-out both; }
 .is-winning .symbol-cell:not(.win-cell) { transition: filter 220ms ease, opacity 220ms ease; filter: saturate(.72) brightness(.78); }
-.is-tumbling .symbol-cell { animation: crystalDrop 500ms cubic-bezier(.18,.78,.22,1) both; }
-.is-tumbling .symbol-cell:nth-child(2n) { animation-delay: 24ms; }
-.is-tumbling .symbol-cell:nth-child(3n) { animation-delay: 48ms; }
-.is-tumbling .symbol-cell:nth-child(4n) { animation-delay: 72ms; }
-.is-tumbling .symbol-art { animation: crystalLand 500ms cubic-bezier(.18,.78,.22,1) both; }
+.is-tumbling .symbol-cell { animation: crystalDrop 1450ms cubic-bezier(.18,.78,.22,1) both; }
+.is-tumbling .symbol-cell:nth-child(2n) { animation-delay: 70ms; }
+.is-tumbling .symbol-cell:nth-child(3n) { animation-delay: 140ms; }
+.is-tumbling .symbol-cell:nth-child(4n) { animation-delay: 210ms; }
+.is-tumbling .symbol-art { animation: crystalLand 1450ms cubic-bezier(.18,.78,.22,1) both; }
 @keyframes crystalWin {
   0% { transform: scale(1); opacity: 1; filter: brightness(1); }
   32% { transform: scale(1.09); opacity: 1; filter: brightness(1.8) saturate(1.35); box-shadow: 0 0 25px #ffe3a2, inset 0 0 22px #f5c66c70; }
@@ -224,4 +224,40 @@ button { font: inherit; }
   .is-tumbling .symbol-cell, .is-tumbling .symbol-art {
     animation-duration: 1ms !important; animation-delay: 0ms !important;
   }
+}
+
+
+/* Large, readable Wild multiplier attached to the crystal */
+.wild-mult-badge {
+  position: absolute;
+  z-index: 3;
+  right: 4px;
+  bottom: 4px;
+  min-width: 34px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255,232,174,.95);
+  border-radius: 999px;
+  background: linear-gradient(145deg, #fff0bd, #c58a38 55%, #75421f);
+  color: #28152b;
+  font: 900 clamp(12px, 1.45vw, 17px)/1 'Manrope', sans-serif;
+  letter-spacing: -.04em;
+  text-align: center;
+  text-shadow: 0 1px rgba(255,255,255,.35);
+  box-shadow: 0 0 12px rgba(255,190,84,.8), inset 0 1px rgba(255,255,255,.8);
+  pointer-events: none;
+}
+.wild-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: auto;
+  margin: 0;
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgba(24,12,35,.76);
+  font-size: clamp(6px, .7vw, 8px);
+}
+@media (max-width: 600px) {
+  .wild-mult-badge { min-width: 27px; padding: 2px 4px; right: 2px; bottom: 2px; font-size: 11px; }
+  .wild-tag { top: 2px; left: 2px; font-size: 5px; }
 }

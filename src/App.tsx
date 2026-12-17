@@ -51,11 +51,11 @@ function App() {
       setTumblePhase("win");
       setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));
       setBalance((value) => Number((value + cascade.totalWin).toFixed(2)));
-      await wait(440);
+      await wait(1250);
 
       setTumblePhase("drop");
       setGrid(next.cascades[index + 1]?.grid ?? next.grid);
-      await wait(500);
+      await wait(1450);
     }
     setTumblePhase("idle");
     setGrid(next.grid);
@@ -111,7 +111,7 @@ function App() {
                     <div className={`symbol-cell ${symbol?.tier ?? "low"} ${isWild ? "wild-cell" : ""} ${tumblePhase === "win" && result?.wins.some((win) => win.symbol === cell.id) ? "win-cell" : ""}`} key={`${cascadeCount}-${colIndex}-${rowIndex}`}>
                       <img className="symbol-art" src={`/assets/${ASSET_BY_ID[cell.id]}`} alt={symbol?.name ?? cell.id} draggable={false} />
                       {isWild && <span className="wild-tag">WILD</span>}
-                      {isWild && <span className="wild-mult">{cell.wildMultiplier}×</span>}
+                      {isWild && <span className="wild-mult-badge">{cell.wildMultiplier}×</span>}
                       {!isWild && <span className="symbol-name">{symbol?.name}</span>}
                     </div>
                   );

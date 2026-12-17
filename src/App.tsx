@@ -474,7 +474,8 @@ function App() {
                     <span>RESPINS LEFT</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong>
                   </div>
                   <div className="bonus-stats bonus-current-hit">
-                    <div><small>{bonusLastHit > 0 ? "LATEST HIT" : "WAITING FOR HIT"}</small><strong>{bonusLastHit > 0 ? `${bonusLastHit}×` : "—"}</strong></div>
+                    <div className="bonus-collected-total"><small>COLLECTED MULTIPLIER</small><strong>{bonusTotal}×</strong></div>
+                    <div className="bonus-latest-hit"><small>{bonusLastHit > 0 ? "LATEST HIT" : "WAITING FOR HIT"}</small><strong>{bonusLastHit > 0 ? `${bonusLastHit}×` : "—"}</strong></div>
                   </div>
                   <div className="balance-box side-balance">
                     <span className="control-label"><Coins size={13} /> BALANCE</span>

@@ -7,8 +7,8 @@ import { GAME_SETTINGS } from "./config/gameConfig";
 const money = (value: number) =>
   new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR" }).format(value);
 
-const initialGrid: GameSymbol[][] = Array.from({ length: 6 }, (_, col) =>
-  Array.from({ length: 6 }, (_, row) => ({
+const initialGrid: GameSymbol[][] = Array.from({ length: GAME_SETTINGS.columns }, (_, col) =>
+  Array.from({ length: GAME_SETTINGS.rows }, (_, row) => ({
     id: (["ace", "king", "queen", "jack", "ten", "nine"] as SymbolId[])[(col + row) % 6],
   })),
 );
@@ -42,7 +42,7 @@ function App() {
       setLastWin(next.totalWin);
       setBalance((value) => Number((value + next.totalWin).toFixed(2)));
       setSpinning(false);
-    }, 650);
+    }, GAME_SETTINGS.spinAnimationMs);
   };
 
   const adjustBet = (direction: -1 | 1) => {
@@ -139,7 +139,7 @@ function App() {
         </div>
         <div className="game-footer">
           <span>DEMO SALDO · PÄRISRAHA EI KASUTATA</span>
-          <button onClick={() => { setBalance(100); setLastWin(0); setResult(null); }}>LÄHTESTA SALDO</button>
+          <button onClick={() => { setBalance(GAME_SETTINGS.startingBalance); setLastWin(0); setResult(null); }}>LÄHTESTA SALDO</button>
         </div>
       </section>
 

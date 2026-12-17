@@ -522,6 +522,14 @@ function App() {
                       </span>
                     </button>
                   )}
+                  <button
+                    className={`mode-button bonus-turbo-toggle ${turboMode ? "is-active" : ""}`}
+                    onClick={() => setTurboMode((value) => !value)}
+                    aria-pressed={turboMode}
+                    title="Speed up bonus animations"
+                  >
+                    <Zap size={14} /> TURBO {turboMode ? "ON" : "OFF"}
+                  </button>
                 </aside>
               </div>
             </section>

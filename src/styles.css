@@ -1668,3 +1668,34 @@ button { font: inherit; }
   .bonus-buy-button strong { font-size: 9px; }
   .bonus-buy-button small { font-size: 7px; }
 }
+
+/* Bonus console mirrors the base game's framed 6x6 board + right control column. */
+.bonus-overlay{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:clamp(8px,2vh,20px) 12px;background-size:cover;background-position:center;background-color:#10071f}
+.bonus-shell{width:min(1080px,100%);margin:auto}
+.bonus-heading{width:100%!important;margin:0 auto 12px!important}
+.bonus-heading h1{font-size:clamp(25px,4vw,42px)}
+.bonus-game-card{width:100%!important;max-width:1080px!important;margin:0 auto!important}
+.bonus-board-layout{grid-template-columns:minmax(0,1fr) 174px!important;align-items:stretch!important}
+.bonus-board{grid-column:1;grid-row:1;width:100%;min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:clamp(3px,.7vw,8px);height:min(67svh,650px);min-height:540px;padding:clamp(6px,1vw,12px);border:1px solid rgba(205,174,246,.24);border-radius:12px;background:linear-gradient(145deg,rgba(17,15,34,.76),rgba(8,10,26,.88));box-shadow:inset 0 0 30px rgba(166,75,255,.12),0 10px 35px rgba(0,0,0,.25)}
+.bonus-tile{min-width:0;min-height:0;aspect-ratio:auto;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(194,164,235,.22);border-radius:7px;background:linear-gradient(145deg,rgba(49,31,73,.72),rgba(12,10,27,.88));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.bonus-tile.is-filled{border-color:rgba(240,202,132,.35);background:linear-gradient(145deg,rgba(46,31,66,.86),rgba(12,10,27,.96))}
+.bonus-tile img{width:100%;height:100%;object-fit:contain}
+.bonus-side-controls{grid-column:2;grid-row:1}
+.bonus-topbar{color:#e8d9f6;font:9px 'DM Mono',monospace;letter-spacing:.12em}
+.bonus-panel-label{color:#e5c4ff}
+.bonus-lives{display:flex;flex-direction:column;gap:2px;align-items:center}
+.bonus-lives span{color:#e8d9f6;font:9px 'DM Mono',monospace;letter-spacing:.16em}
+.bonus-lives strong{color:#e6a8ff;font-size:23px;text-shadow:0 0 14px #b94cff}
+.bonus-stats{display:flex;flex-direction:column;gap:8px}
+.bonus-stats>div{padding:10px 7px;border:1px solid rgba(194,164,235,.2);border-radius:8px;background:rgba(5,8,23,.4);text-align:center}
+.bonus-stats small{display:block;color:#cbb5df;font:7px 'DM Mono',monospace;letter-spacing:.09em}
+.bonus-stats strong{display:block;margin-top:4px;color:#ffe2a1;font:800 clamp(16px,2vw,22px) Georgia,serif}
+.bonus-stats .bonus-max{border-color:rgba(240,169,79,.45)}
+.bonus-stats .bonus-max strong{color:#ffb95f}
+.bonus-side-controls .side-balance{margin-top:auto}
+.bonus-side-controls .bonus-reveal-button{width:100%}
+.bonus-side-controls .bonus-instructions{margin:0;color:#c9bdd8;font-size:8px;line-height:1.4;text-align:center}
+.bonus-ending{color:#ffe0a0;font:800 14px Georgia,serif;text-align:center;text-shadow:0 0 18px #ffb74c}
+@media(max-width:760px){.bonus-board-layout{grid-template-columns:minmax(0,1fr) 145px!important;gap:8px!important}.bonus-board{height:min(63svh,570px);min-height:450px}.bonus-side-controls{padding:6px 7px 8px;gap:8px}.bonus-stats>div{padding:8px 5px}}
+@media(max-width:600px){.bonus-overlay{padding:6px}.bonus-heading{margin-bottom:8px!important}.bonus-game-card{width:100%!important;padding:8px 6px!important}.bonus-board-layout{grid-template-columns:minmax(0,1fr) 112px!important;gap:5px!important}.bonus-board{height:min(66svh,500px);min-height:360px;gap:3px;padding:5px}.bonus-side-controls{padding:4px 5px 7px;gap:6px}.bonus-topbar{min-height:27px;font-size:7px}.bonus-lives{min-height:42px;padding:4px 1px}.bonus-lives strong{font-size:17px}.bonus-stats{gap:5px}.bonus-stats>div{padding:6px 3px}.bonus-stats small{font-size:6px}.bonus-stats strong{font-size:14px}.bonus-side-controls .bonus-instructions{font-size:6px}}
+@media(max-width:420px){.bonus-board-layout{grid-template-columns:minmax(0,1fr) 96px!important;gap:4px!important}.bonus-board{height:48svh;min-height:220px}.bonus-side-controls .side-balance strong{font-size:10px}.bonus-side-controls .side-spin{height:50px;flex-basis:50px}}

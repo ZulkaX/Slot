@@ -307,34 +307,52 @@ function App() {
 
 
       {bonusActive && (
-        <section className="bonus-overlay" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,5,20,.62), rgba(8,5,20,.84)), url("/assets/${BONUS_BACKGROUND_ASSET}")` }}>
-          <div className="bonus-panel">
-            <div className="bonus-eyebrow"><Sparkles size={14} /> MYSTIC CRYSTALS PRESENTS</div>
-            <h2>CRYSTAL <span>MULTIPLIER BONUS</span></h2>
-            <div className="bonus-lives"><span>LIVES</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong></div>
-            <div className="bonus-layout">
-              <div className="bonus-board" aria-label="6 by 6 multiplier board">
-                {bonusBoard.map((value, index) => (
-                  <div className={`bonus-tile ${value !== null ? "is-filled" : ""}`} key={index}>
-                    {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
+        <section className="bonus-overlay" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.28), rgba(9,8,18,.62)), url("/assets/${BONUS_BACKGROUND_ASSET}")` }}>
+          <div className="bonus-shell">
+            <section className="game-heading bonus-heading" aria-label="Bonus title">
+              <div className="game-heading-kicker"><Sparkles size={14} /> CRYSTAL KINGDOM</div>
+              <h1>CRYSTAL <span>MULTIPLIER BONUS</span></h1>
+            </section>
+            <section className="game-card bonus-game-card">
+              <div className="board-layout bonus-board-layout">
+                <div className="bonus-board" aria-label="6 by 6 multiplier board">
+                  {bonusBoard.map((value, index) => (
+                    <div className={`bonus-tile ${value !== null ? "is-filled" : ""}`} key={index}>
+                      {value !== null && <img src={`/assets/${BONUS_MULTIPLIER_ASSETS[value]}`} alt={`${value}x multiplier`} />}
+                    </div>
+                  ))}
+                </div>
+                <aside className="side-controls bonus-side-controls">
+                  <div className="side-topbar bonus-topbar">
+                    <span className="bonus-panel-label">BONUS ROUND</span>
+                    <span className="bonus-wave">WAVE {bonusWave}</span>
                   </div>
-                ))}
+                  <div className="result-strip side-result bonus-lives">
+                    <span>LIVES</span><strong>{"♥ ".repeat(bonusLives).trim() || "—"}</strong>
+                  </div>
+                  <div className="bonus-stats">
+                    <div><small>COLLECTED MULTIPLIER</small><strong>{bonusTotal}×</strong></div>
+                    <div><small>BONUS WIN</small><strong>{money(Math.min(5000, bonusTotal) * bonusBet)}</strong></div>
+                    <div className="bonus-max"><small>MAX WIN</small><strong>5000×</strong></div>
+                  </div>
+                  <div className="balance-box side-balance">
+                    <span className="control-label"><Coins size={13} /> BALANCE</span>
+                    <strong>{money(balance)}</strong>
+                  </div>
+                  {bonusEnding ? (
+                    <div className="bonus-ending">{bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"}</div>
+                  ) : (
+                    <button className="spin-button side-spin bonus-reveal-button" onClick={runBonusWave} disabled={bonusBusy}>
+                      <span className="spin-inner">
+                        <span className="spin-caption">{bonusBusy ? "REVEALING" : "NEXT WAVE"}</span>
+                        <strong>{bonusBusy ? "..." : "REVEAL"}</strong>
+                      </span>
+                    </button>
+                  )}
+                  <div className="bonus-instructions">New multipliers stay on the board. An empty wave costs one life; any hit restores all 3 lives.</div>
+                </aside>
               </div>
-              <aside className="bonus-stats">
-                <div><small>COLLECTED MULTIPLIER</small><strong>{bonusTotal}×</strong></div>
-                <div><small>BONUS WIN</small><strong>{money(Math.min(5000, bonusTotal) * bonusBet)}</strong></div>
-                <div className="bonus-max"><small>MAX WIN</small><strong>5000×</strong></div>
-                <div className="bonus-wave">WAVE {bonusWave}</div>
-              </aside>
-            </div>
-            <p className="bonus-instructions">New multipliers stay on the board. An empty wave costs one life; any new multiplier restores all 3 lives.</p>
-            {bonusEnding ? (
-              <div className="bonus-ending">{bonusBoard.every((value) => value !== null) ? "FULL BOARD — MAX WIN 5000×!" : "BONUS COMPLETE"} </div>
-            ) : (
-              <button className="bonus-reveal-button" onClick={runBonusWave} disabled={bonusBusy}>
-                {bonusBusy ? "REVEALING..." : "REVEAL NEXT WAVE"}
-              </button>
-            )}
+            </section>
           </div>
         </section>
       )}

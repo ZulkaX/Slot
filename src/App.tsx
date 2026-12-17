@@ -84,9 +84,11 @@ function App() {
     setBonusBusy(true);
 
     const nextBoard = [...bonusBoard];
-    const activeCellCount = bonusColumns * 6;
-    const emptyCells = Array.from({ length: activeCellCount }, (_, index) => index)
-      .filter((index) => nextBoard[index] === null);
+    // Board storage uses a fixed 8-column stride so newly unlocked columns
+    // do not shift the multipliers already collected in earlier columns.
+    const emptyCells = Array.from({ length: 6 }, (_, row) =>
+      Array.from({ length: bonusColumns }, (_, column) => row * 8 + column),
+    ).flat().filter((index) => nextBoard[index] === null);
     let hits = 0;
 
     // Hold-and-respin: every empty position spins together; landed multipliers lock.
@@ -101,8 +103,8 @@ function App() {
 
     setBonusWave((value) => value + 1);
     setBonusRollingCells(rolling);
-    for (let tick = 0; tick < 7; tick += 1) {
-      await wait(105 + tick * 8);
+    for (let tick = 0; tick < 9; tick += 1) {
+      await wait(78 + tick * 10);
       const nextRolling: Record<number, number> = {};
       emptyCells.forEach((index) => {
         if (nextBoard[index] === null || rolling[index] !== undefined) {
@@ -111,7 +113,7 @@ function App() {
       });
       setBonusRollingCells(nextRolling);
     }
-    await wait(360);
+    await wait(420);
     setBonusRollingCells({});
 
     if (hits > 0) {

@@ -199,7 +199,7 @@ function App() {
       setBalance((value) => Number((value + finalWin).toFixed(2)));
       setLastWin(finalWin);
       setBonusEnding(true);
-      await wait(turboMode ? (fullBoard ? 1190 : 980) : (fullBoard ? 3400 : 2800));
+      await wait(fullBoard ? 3400 : 2800);
     }
     setBonusRollingCells({});
     setBonusBusy(false);
@@ -239,7 +239,7 @@ function App() {
       setWinHistory((history) => [...history, ...cascade.wins.map((win) => ({ symbol: win.symbol, payout: win.payout, reels: win.reels, ways: win.ways }))]);
       setCascadeCount(index + 1);
       setTumblePhase("win");
-      await wait(1050);
+      await wait(turboMode ? 368 : 1050);
 
       setTumblePhase("clear");
       setLastWin((value) => Number((value + cascade.totalWin).toFixed(2)));
@@ -294,7 +294,7 @@ function App() {
   };
 
   return (
-    <main className={`app-shell ${turboMode ? "turbo-mode" : ""}`} style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
+    <main className="app-shell" style={{ backgroundImage: `linear-gradient(180deg, rgba(9,8,18,.16), rgba(9,8,18,.42)), url("/assets/${BACKGROUND_ASSET}")` }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <section className="game-heading" aria-label="Game title">
@@ -304,7 +304,7 @@ function App() {
 
       <section className="game-card">
         <div className="board-layout">
-        <div className={`reels-wrap ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "spin-drop" ? "is-spin-dropping" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
+        <div className={`reels-wrap ${turboMode ? "turbo-mode" : ""} ${spinning && tumblePhase === "idle" ? "is-spinning" : ""} ${tumblePhase === "spin-drop" ? "is-spin-dropping" : ""} ${tumblePhase === "win" ? "is-winning" : ""} ${tumblePhase === "clear" ? "is-clearing" : ""} ${tumblePhase === "drop" ? "is-tumbling" : ""}`}>
           <div className="reels-grid">
             {grid.map((column, colIndex) => (
               <div className="reel-column" key={colIndex}>
@@ -463,7 +463,7 @@ function App() {
             ) : (
             <section className="game-card bonus-game-card">
               <div className="bonus-max-prompt"><span>CRYSTAL CHALLENGE</span><strong>FILL THE ENTIRE BOARD</strong><em>FILL ALL 36 SLOTS TO WIN 5000×</em></div>
-              <div className="board-layout bonus-board-layout">
+              <div className={`board-layout bonus-board-layout ${turboMode ? "turbo-mode" : ""}`}>
                 <div className="bonus-board" aria-label={`${bonusRows} active rows out of 6, 6 columns`}>
                   {Array.from({ length: 36 }, (_, index) => {
                     const row = Math.floor(index / 6);
@@ -522,6 +522,14 @@ function App() {
                       </span>
                     </button>
                   )}
+                  <button
+                    className={`mode-button bonus-turbo-toggle ${turboMode ? "is-active" : ""}`}
+                    onClick={() => setTurboMode((value) => !value)}
+                    aria-pressed={turboMode}
+                    title="Speed up bonus animations"
+                  >
+                    <Zap size={14} /> TURBO {turboMode ? "ON" : "OFF"}
+                  </button>
                 </aside>
               </div>
             </section>
